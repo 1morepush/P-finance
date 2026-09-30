@@ -3,6 +3,7 @@ import { applySeedUpdate, seedUpdateAvailable, skipSeedUpdate, useAppState } fro
 import { SEED_DATE, seedState } from './data/seed'
 import { formatCurrency, formatDate, totalDebt } from './lib/finance'
 import { BottomNav, type Tab } from './components/BottomNav'
+import { UnreadableDataCard } from './components/UnreadableDataCard'
 import { Dashboard } from './pages/Dashboard'
 import { Debts } from './pages/Debts'
 import { Calendar } from './pages/Calendar'
@@ -143,6 +144,8 @@ function App() {
           </ul>
         </div>
       )}
+
+      <UnreadableDataCard />
 
       {!persisted && (
         <div

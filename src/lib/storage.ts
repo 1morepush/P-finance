@@ -10,6 +10,8 @@ import { APP_VERSION } from '../version'
 // v1 debt has no product/tier and would break ordering and the category colours.
 const STORAGE_KEY = 'p-finance/state/v2'
 const LEGACY_KEYS = ['p-finance/state/v1']
+/** Where saved data that could not be read is kept, so the seed never writes over it. */
+const UNREADABLE_KEY = 'p-finance/state/v2/unreadable'
 
 /**
  * Every localStorage call is guarded.
@@ -56,11 +58,19 @@ function loadState(): AppState {
   }
   try {
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return seedState
-    return merge(parsed as Partial<AppState>)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return merge(parsed as Partial<AppState>)
+    }
   } catch {
-    return seedState
+    // Falls through to setting it aside.
   }
+  // The app starts from the seed, and the first save writes the seed over this
+  // key. The seed looks like real figures, so a truncated write would have cost
+  // every logged payment and shift without a word. Set the unreadable copy
+  // aside first. An earlier copy is not replaced: it came first, and a second
+  // failure is no more likely to be the good one.
+  if (readRaw(UNREADABLE_KEY) === null) writeRaw(UNREADABLE_KEY, raw)
+  return seedState
 }
 
 /** Collections that must be arrays for the app to run at all. */
@@ -239,6 +249,20 @@ export function parseImportedState(raw: string): AppState {
  */
 export function rawSavedState(): string | null {
   return readRaw(STORAGE_KEY)
+}
+
+/** Saved data that could not be read at startup and was set aside, or null. */
+export function unreadableSavedState(): string | null {
+  return readRaw(UNREADABLE_KEY)
+}
+
+/** Drops the set-aside copy once it has been saved somewhere, or is not wanted. */
+export function discardUnreadableState(): void {
+  try {
+    localStorage.removeItem(UNREADABLE_KEY)
+  } catch {
+    // Nothing to remove if storage is unreachable.
+  }
 }
 
 /** Discards saved data and returns to the seeded source-of-truth figures. */

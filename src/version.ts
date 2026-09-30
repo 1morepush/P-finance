@@ -27,6 +27,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '6.6',
+    date: '2026-09-30',
+    headline: 'Saved data that cannot be read is kept for you to save, not replaced by the built-in figures',
+  },
+  {
     version: '6.5',
     date: '2026-09-29',
     headline: 'Miles from the trip meter, with estimated miles marked as estimates',
