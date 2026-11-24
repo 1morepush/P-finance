@@ -31,36 +31,36 @@ quickest ways to tell the app what happened. The rest folds away.
 
 - **In the bank:** what is really there, and whether it is above the
   checking floor.
-  - **Update balance** takes the available balance PNC shows.
+  - **Update balance** takes the available balance the bank shows.
     **📷 Screenshot** reads it from a screenshot, and Stripe pulls it once a
     bank is linked.
-  - **Sent, not out yet** is for money you have sent that PNC has not taken.
-    It comes off the balance at once, and the card shows what PNC still
+  - **Sent, not out yet** is for money you have sent that the bank has not taken.
+    It comes off the balance at once, and the card shows what the bank still
     shows. Tap **It's out** when it posts, or **Didn't go** to put it back.
     Payments logged anywhere in the app can be marked the same way. Typing
-    PNC's figure takes these off for you.
+    the bank's figure takes these off for you.
 - **A warning card**, only when a payment is past due or the next 14 days
   take more than the bank holds, split around payday.
 - **Safe to spend:** the bank, less the floor, less everything due before
   the next paycheck, less food and gas until then. "How this is worked out"
   lists each piece. Food, gas, phone and car insurance are entered here and
   saved as living costs.
-- **Apple Card payoff** (whichever debt charges the highest interest):
-  this month's progress toward $300, what can go on it today without
+- **Card payoff** (whichever debt charges the highest interest):
+  this month's progress toward the monthly target, what can go on it today without
   touching the floor or the bills, a quick way to log a payment, and when it
-  ends at the minimum, at $300 a month, and with the $5,250 reimbursement.
+  ends at the minimum, at the monthly target, and with any expected lump sum.
 - **Car costs coming up**, while one is unpaid.
-- **Tell it what you did:** type a plain sentence ("paid 50 toward Apple
-  Card", "doordash 120, 25 gas, 4 hours", "bank balance is 812") and the app
-  records it. The 📷 reads screenshots of the bank, the Apple Card, or a plan
-  in Affirm, Klarna or PayPal, and shows each figure before anything changes.
+- **Tell it what you did:** type a plain sentence ("paid 50 toward the
+  card", "gig 120, 25 gas, 4 hours", "bank balance is 812") and the app
+  records it. The 📷 reads screenshots of the bank, a credit card, or a
+  pay-later plan, and shows each figure before anything changes.
 - **Sunday check-in**, on Sundays.
 - Folded sections that remember how you left them: **This week's bills**
   (a year of weeks), **To do**, **Log a paycheck** (with a suggested split)
   and **Runway**.
 
 The 🔍 in the header is **Find**: type what you are looking for ("gas",
-"Liv", "backup") and it opens the right tab, unfolds the section and scrolls
+"rent", "backup") and it opens the right tab, unfolds the section and scrolls
 to it.
 
 ### Debts
@@ -70,7 +70,7 @@ What you owe, and the plan to clear it.
 - **Paid off** on each debt clears it in one go. The amount starts at what
   settling today should cost (less than the balance for a loan whose future
   interest drops away) and can be changed to the lender's payoff quote. It
-  asks whether the money came out of PNC checking. The debt moves to the
+  asks whether the money came out of checking. The debt moves to the
   paid-off list either way, and the payment can be undone from Logged
   payments, which puts the full balance back.
 - **Summary:** the total, the split by kind, what is paid off so far, and the
@@ -80,10 +80,10 @@ What you owe, and the plan to clear it.
   doesn't fit the schedule. Tap one to fix it.
 - **The list**, three ways:
   - **By priority:** tiers for urgent, ~36% installment loans, 0% pay-later
-    plans, the Apple Card, and money owed to people. Within a tier, debts at
+    plans, credit cards, and money owed to people. Within a tier, debts at
     the same rate (to the whole percent) are ordered by how much monthly cash
-    paying one off frees for each dollar it takes, so Affirm Tokyo and the
-    Airbnb loan come first among the ~36% loans, as the recovery plan says.
+    paying one off frees for each dollar it takes, so the smallest high-rate
+    loans come first.
     The first debt is marked as the next target.
   - **By lender:** each lender's total and next payment.
   - **People:** a line-by-line tab per person.
@@ -94,7 +94,7 @@ What you owe, and the plan to clear it.
     helps most.
   - **Clear everything today**: what settling now would save.
   - **What if I paid more**: how much sooner the card clears with extra.
-  - **Apple Card payoff projection**: the interest it costs to carry.
+  - **Card payoff projection**: the interest it costs to carry.
   - **When each debt finishes**, at current payments.
 - **History** (folded until opened): the **Cleared** list, including any debt
   that was forgiven, and **logged payments**, which can be undone.
@@ -121,13 +121,13 @@ What you owe, and the plan to clear it.
 ### Income
 
 - **Income sources** and a log of income entered.
-- **Potential upside** lists money that may come in, such as the wage claim
-  and tuition reimbursement. It is not counted in the plan.
-- **FedEx paycheck estimate** takes the hourly rate and hours, including
-  overtime. It works out federal, Social Security, Medicare and NC tax on
+- **Potential upside** lists money that may come in, such as a pending claim
+  or a reimbursement. It is not counted in the plan.
+- **Paycheck estimate** takes the hourly rate and hours, including
+  overtime. It works out federal, Social Security, Medicare and state tax on
   2026 rates, and the take-home per check.
 - **Where the paycheck goes** covers bills, then living costs, then the rest.
-  When the paycheck falls short, it says how many DoorDash hours or Depop
+  When the paycheck falls short, it says how many gig hours or resale
   sales close the gap.
 - **Gig work:**
   - A shift log records earnings, gas and hours.
@@ -135,7 +135,7 @@ What you owe, and the plan to clear it.
     app estimates miles from the dash range readings and marks them as
     estimated.
   - Readings taken before and after a gas stop mid-dash are handled.
-- **Gas:** a fill-up calculator for the 2010 Acura TL, and each shift's share
+- **Gas:** a fill-up calculator for the car, and each shift's share
   of the tank.
 - **Tax time** totals the year's gross, gas, net and mileage deduction.
 - **Mileage log:**
@@ -167,21 +167,19 @@ What you owe, and the plan to clear it.
 
 ### Plan
 
-The money plan, rewritten Nov 14, 2026 after every loan that charged
-interest was paid off: keep $1,500 in PNC, put $300 a month on the Apple
-Card, and send the $5,250 reimbursement to the card when it lands. A phone
-still on the first plan's $300 floor is moved to $1,500 once; a floor set by
-hand is kept.
+The money plan: keep a checking floor, put a set amount each month toward
+the highest-interest card, and send any expected lump sum to it when it
+lands. A floor set by hand is kept.
 
-- **Apple Card payoff**, the same card as on Home.
-- **The to-dos by phase:** Now (Nov 14-30), December, and January to March.
+- **Card payoff**, the same card as on Home.
+- **The to-dos by phase.**
   The current phase is open, ticks are dated, and anything overdue is marked.
-- **When the $5,250 lands:** the three-step order, to tick off.
+- **When the lump sum lands:** the steps, to tick off.
 - **Sunday check-in:** seven items that reset every Sunday.
 - **Saving:**
-  - The checking floor, built in steps to $1,500.
-  - Sinking funds (car $20 a week now, fun $10 a week once the floor is
-    reached). Moving money in takes it out of the PNC balance.
+  - The checking floor, built in steps.
+  - Sinking funds (for example, car and fun money). Moving money in takes
+    it out of the bank balance.
   - How to split each paycheck, and the split for after the debt is gone.
 - **Cost cutters**, **Earning more** (with the job links), **Money that's
   coming** and **The rules**.
@@ -190,8 +188,7 @@ hand is kept.
 
 Reached from the ⚙ in the header.
 
-- The checking floor, $300 to start.
-
+- The checking floor.
 - The savings rate and the share kept in checking.
 - **Backup & restore.**
 - **Bank balance from Stripe** (optional, described above).
