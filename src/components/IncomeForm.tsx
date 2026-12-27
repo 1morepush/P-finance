@@ -123,7 +123,7 @@ export function IncomeForm({
         <button
           type="submit"
           className="flex-1 rounded-lg py-2 text-sm font-medium"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           Save
         </button>

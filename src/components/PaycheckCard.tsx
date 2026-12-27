@@ -221,7 +221,7 @@ export function PaycheckCard({
             disabled={!!inSync}
             onClick={saveAsIncome}
             className="mt-3 w-full rounded-lg py-2 text-sm font-medium disabled:opacity-50"
-            style={{ background: 'var(--status-good)', color: 'white' }}
+            style={{ background: 'var(--btn-good)', color: 'white' }}
           >
             {inSync
               ? 'Saved as your FedEx income'

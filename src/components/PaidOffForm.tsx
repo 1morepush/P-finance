@@ -122,7 +122,7 @@ export function PaidOffForm({
           type="submit"
           disabled={!valid}
           className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40"
-          style={{ background: 'var(--status-good)', color: 'white' }}
+          style={{ background: 'var(--btn-good)', color: 'white' }}
         >
           Mark paid off
         </button>

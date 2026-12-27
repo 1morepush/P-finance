@@ -39,6 +39,8 @@ quickest ways to tell the app what happened. The rest folds away.
     shows. Tap **It's out** when it posts, or **Didn't go** to put it back.
     Payments logged anywhere in the app can be marked the same way. Typing
     the bank's figure takes these off for you.
+- **An old balance is flagged:** after eight days without an update the bank
+  card asks for a new one, since every figure below it starts there.
 - **A warning card**, only when a payment is past due or the next 14 days
   take more than the bank holds, split around payday.
 - **Safe to spend:** the bank, less the floor, less everything due before

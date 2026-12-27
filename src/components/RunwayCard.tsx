@@ -132,7 +132,7 @@ export function RunwayCard({ state, onAddExpenses }: { state: AppState; onAddExp
             type="button"
             onClick={onAddExpenses}
             className="mt-2 rounded-lg px-2 py-1 text-xs font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             Add living costs
           </button>

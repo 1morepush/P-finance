@@ -98,7 +98,7 @@ export function MileageLogCard({ shifts, vehicle }: { shifts: Shift[]; vehicle?:
           type="button"
           onClick={() => setViewing(true)}
           className="rounded-lg py-2 text-sm font-medium"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           View / print log
         </button>

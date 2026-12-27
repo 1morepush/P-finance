@@ -84,7 +84,7 @@ function DebtCard({
               {badge && (
                 <span
                   className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                  style={{ background: 'var(--status-good)', color: 'white' }}
+                  style={{ background: 'var(--btn-good)', color: 'white' }}
                 >
                   {badge}
                 </span>
@@ -103,39 +103,14 @@ function DebtCard({
               />
               <span className="font-medium">{debt.name}</span>
             </div>
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+            {/* Two lines of it; the whole note is in the editor a tap away. */}
+            <p className="mt-1 line-clamp-2 text-xs" style={{ color: 'var(--text-muted)' }}>
               {PRODUCT_LABEL[debt.product]}
               {debt.notes ? ` · ${debt.notes}` : ''}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <span className="tabular-nums font-semibold">{formatCurrency(debt.balance)}</span>
-            {onPay && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onPay()
-                }}
-                className="rounded-md px-2 py-0.5 text-[11px] font-medium"
-                style={{ background: 'var(--status-good)', color: 'white' }}
-              >
-                Pay
-              </button>
-            )}
-            {onPaidOff && debt.status !== 'potential' && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onPaidOff()
-                }}
-                className="rounded-md border px-2 py-0.5 text-[11px] font-medium"
-                style={{ borderColor: 'var(--status-good)', color: 'var(--status-good)' }}
-              >
-                Paid off
-              </button>
-            )}
           </div>
         </div>
         <div
@@ -168,6 +143,31 @@ function DebtCard({
           </p>
         )}
       </div>
+
+      {(onPay || (onPaidOff && debt.status !== 'potential')) && (
+        <div className="mt-3 flex gap-2">
+          {onPay && (
+            <button
+              type="button"
+              onClick={onPay}
+              className="min-h-9 flex-1 rounded-lg text-xs font-medium"
+              style={{ background: 'var(--btn-good)', color: 'white' }}
+            >
+              Pay
+            </button>
+          )}
+          {onPaidOff && debt.status !== 'potential' && (
+            <button
+              type="button"
+              onClick={onPaidOff}
+              className="min-h-9 flex-1 rounded-lg border text-xs font-medium"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+            >
+              Paid off
+            </button>
+          )}
+        </div>
+      )}
 
       {/* A tab is worth opening far more often than the debt's settings are. */}
       {onOpenTab && debt.ledger && (
@@ -296,7 +296,7 @@ export function Debts({
             type="button"
             onClick={() => setPaying('any')}
             className="rounded-lg px-3 py-1.5 text-sm font-medium"
-            style={{ background: 'var(--status-good)', color: 'white' }}
+            style={{ background: 'var(--btn-good)', color: 'white' }}
           >
             Log payment
           </button>
@@ -304,7 +304,7 @@ export function Debts({
             type="button"
             onClick={() => edit('new')}
             className="rounded-lg px-3 py-1.5 text-sm font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             + Add
           </button>

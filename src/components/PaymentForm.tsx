@@ -160,7 +160,7 @@ export function PaymentForm({
           type="submit"
           disabled={!debt || value <= 0}
           className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40"
-          style={{ background: 'var(--status-good)', color: 'white' }}
+          style={{ background: 'var(--btn-good)', color: 'white' }}
         >
           Log payment
         </button>

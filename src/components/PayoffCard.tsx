@@ -78,7 +78,7 @@ export function PayoffCard({
             setPaying(true)
           }}
           className="mt-2 rounded-lg px-3 py-1.5 text-xs font-medium"
-          style={{ background: 'var(--status-good)', color: 'white' }}
+          style={{ background: 'var(--btn-good)', color: 'white' }}
         >
           I paid the {debt.name}
         </button>
@@ -107,7 +107,7 @@ export function PayoffCard({
               style={inputStyle}
               aria-label={`Amount paid to ${debt.name}`}
             />
-            <button type="submit" disabled={!(amt > 0)} className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--status-good)', color: 'white' }}>
+            <button type="submit" disabled={!(amt > 0)} className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--btn-good)', color: 'white' }}>
               Save
             </button>
           </div>

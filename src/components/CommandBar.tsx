@@ -58,7 +58,7 @@ export function CommandBar({
       <textarea
         rows={2}
         value={text}
-        placeholder="paid 50 toward Omio"
+        placeholder="paid 50 toward Apple Card"
         onChange={(e) => {
           setText(e.target.value)
           setPicked(0)
@@ -160,7 +160,7 @@ export function CommandBar({
               type="button"
               onClick={confirm}
               className="flex-1 rounded-lg py-2 text-xs font-medium"
-              style={{ background: 'var(--status-good)', color: 'white' }}
+              style={{ background: 'var(--btn-good)', color: 'white' }}
             >
               Confirm
             </button>

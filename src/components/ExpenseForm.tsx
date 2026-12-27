@@ -145,7 +145,7 @@ export function ExpenseForm({
           type="submit"
           disabled={!name.trim() || value <= 0}
           className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           {initial ? 'Save' : 'Add expense'}
         </button>

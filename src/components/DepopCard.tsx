@@ -160,7 +160,7 @@ function ItemForm({
         <button type="button" onClick={onCancel} className="flex-1 rounded-lg py-2 text-sm font-medium" style={{ background: 'var(--surface-page)', color: 'var(--text-secondary)' }}>
           Cancel
         </button>
-        <button type="submit" disabled={!valid} className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--cat-installment)', color: 'white' }}>
+        <button type="submit" disabled={!valid} className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--btn-main)', color: 'white' }}>
           {initial ? 'Save' : 'List it'}
         </button>
       </div>
@@ -240,7 +240,7 @@ function SellForm({
         <button type="button" onClick={onCancel} className="flex-1 rounded-lg py-2 text-sm font-medium" style={{ background: 'var(--surface-page)', color: 'var(--text-secondary)' }}>
           Cancel
         </button>
-        <button type="submit" disabled={!(p > 0)} className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--status-good)', color: 'white' }}>
+        <button type="submit" disabled={!(p > 0)} className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40" style={{ background: 'var(--btn-good)', color: 'white' }}>
           Mark sold
         </button>
       </div>
@@ -329,7 +329,7 @@ export function DepopCard({
           type="button"
           onClick={() => open('new')}
           className="rounded-lg px-3 py-1.5 text-xs font-medium"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           + List item
         </button>
@@ -434,7 +434,7 @@ export function DepopCard({
                     open(null)
                   }}
                   className="rounded-lg py-2 text-sm font-medium"
-                  style={{ background: 'var(--status-good)', color: 'white' }}
+                  style={{ background: 'var(--btn-good)', color: 'white' }}
                 >
                   Mark sold
                 </button>

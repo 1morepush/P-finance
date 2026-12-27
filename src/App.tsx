@@ -1,15 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { applySeedUpdate, seedUpdateAvailable, skipSeedUpdate, useAppState } from './lib/storage'
 import { SEED_DATE, seedState } from './data/seed'
 import { formatCurrency, formatDate, totalDebt } from './lib/finance'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { Dashboard } from './pages/Dashboard'
-import { Debts } from './pages/Debts'
-import { Calendar } from './pages/Calendar'
-import { Income } from './pages/Income'
-import { Settings } from './pages/Settings'
-import { Plan } from './pages/Plan'
-import { Finder } from './components/Finder'
+import { Calendar, Debts, Finder, Income, Plan, Settings, loadTheRest } from './lazyPages'
+import { CogIcon, SearchIcon } from './components/icons'
 import {
   dedupeSettlements,
   recordSnapshot,
@@ -19,6 +15,9 @@ import {
 } from './lib/payments'
 import { applyUpdate, subscribeUpdate } from './lib/sw'
 import { APP_VERSION, releasesSince } from './version'
+
+/** How many past releases the "Updated to" banner lists. */
+const NEWS_SHOWN = 3
 
 function App() {
   const [state, setState, persisted] = useAppState()
@@ -44,6 +43,7 @@ function App() {
   )
 
   useEffect(() => subscribeUpdate(setUpdateReady), [])
+  useEffect(() => loadTheRest(), [])
 
   // Treat any scheduled payment whose date has passed as made. Held back while
   // newer figures are pending: settling against stale balances and due dates
@@ -72,10 +72,19 @@ function App() {
   // this afternoon is in tonight's record rather than tomorrow's.
   useEffect(() => {
     if (needsSeedUpdate || !settledOnce.current) return
-    const next = recordSnapshot(state)
-    if (next !== state) setState(next)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.debts, needsSeedUpdate])
+    // From the queued state, never the one this render closed over: on the
+    // first open of a day this runs in the same pass as the settling above,
+    // and writing back the older copy threw that settling away.
+    setState((s) => recordSnapshot(s))
+  }, [state.debts, needsSeedUpdate, setState])
+
+  // A new tab starts at its top, not wherever the last one was scrolled to.
+  // Keyed on the tab alone, so a jump from Find within a tab keeps its place.
+  // Braced: newer browsers return a promise from scrollTo, and an effect must
+  // not return one — React would call it as the clean-up and crash.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab])
 
   return (
     <div className="mx-auto min-h-dvh max-w-md" style={{ background: 'var(--surface-page)' }}>
@@ -86,7 +95,7 @@ function App() {
         <h1 className="text-base font-semibold">P-Finance</h1>
         {/* Which build is on this phone, answerable without opening Settings —
             the question comes up every time something is deployed. */}
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-1">
           <span className="tabular-nums text-xs" style={{ color: 'var(--text-muted)' }}>
             v{APP_VERSION}
           </span>
@@ -94,20 +103,20 @@ function App() {
             type="button"
             onClick={() => setFinding(true)}
             aria-label="Find"
-            className="rounded-lg px-1.5 text-base leading-none"
-            style={{ color: 'var(--text-muted)' }}
+            className="-my-2 flex h-11 w-10 items-center justify-center rounded-lg"
+            style={{ color: 'var(--text-secondary)' }}
           >
-            🔍
+            <SearchIcon />
           </button>
           <button
             type="button"
             onClick={() => setTab('settings')}
             aria-label="Settings"
             aria-pressed={tab === 'settings'}
-            className="rounded-lg px-1.5 text-lg leading-none"
-            style={{ color: tab === 'settings' ? 'var(--cat-installment)' : 'var(--text-muted)' }}
+            className="-my-2 -mr-2 flex h-11 w-10 items-center justify-center rounded-lg"
+            style={{ color: tab === 'settings' ? 'var(--cat-installment)' : 'var(--text-secondary)' }}
           >
-            ⚙
+            <CogIcon />
           </button>
         </span>
       </header>
@@ -131,7 +140,7 @@ function App() {
             type="button"
             onClick={() => void applyUpdate()}
             className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             Reload
           </button>
@@ -162,7 +171,8 @@ function App() {
             </button>
           </div>
           <ul className="mt-2 flex flex-col gap-1">
-            {releasesSince(state.lastSeenVersion).map((r) => (
+            {/* The latest few: after a long gap the whole list filled the screen. */}
+            {releasesSince(state.lastSeenVersion).slice(0, NEWS_SHOWN).map((r) => (
               <li key={r.version} className="flex gap-2 text-xs">
                 <span className="tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
                   {r.version}
@@ -171,6 +181,11 @@ function App() {
               </li>
             ))}
           </ul>
+          {releasesSince(state.lastSeenVersion).length > NEWS_SHOWN && (
+            <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              And {releasesSince(state.lastSeenVersion).length - NEWS_SHOWN} earlier updates, listed in Settings.
+            </p>
+          )}
         </div>
       )}
 
@@ -213,7 +228,7 @@ function App() {
               type="button"
               onClick={() => setState((s) => applySeedUpdate(s))}
               className="flex-1 rounded-lg py-2 text-xs font-medium"
-              style={{ background: 'var(--cat-installment)', color: 'white' }}
+              style={{ background: 'var(--btn-main)', color: 'white' }}
             >
               Load new figures
             </button>
@@ -302,15 +317,18 @@ function App() {
       )}
 
       {finding && (
-        <Finder
-          onGo={(t) => {
-            setTab(t)
-            setJump((n) => n + 1)
-          }}
-          onClose={() => setFinding(false)}
-        />
+        <Suspense fallback={null}>
+          <Finder
+            onGo={(t) => {
+              setTab(t)
+              setJump((n) => n + 1)
+            }}
+            onClose={() => setFinding(false)}
+          />
+        </Suspense>
       )}
 
+      <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
       <div key={jump}>
       {tab === 'dashboard' && (
         <Dashboard
@@ -327,6 +345,7 @@ function App() {
       {tab === 'plan' && <Plan state={state} setState={setState} />}
       {tab === 'settings' && <Settings state={state} setState={setState} />}
       </div>
+      </Suspense>
 
       <BottomNav active={tab} onChange={setTab} />
     </div>

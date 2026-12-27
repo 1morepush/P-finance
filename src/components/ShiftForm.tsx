@@ -315,7 +315,7 @@ export function ShiftForm({
                 className="rounded-lg border px-3 py-2 text-sm"
                 style={
                   paidAs === value
-                    ? { background: 'var(--cat-installment)', borderColor: 'var(--cat-installment)', color: 'white' }
+                    ? { background: 'var(--btn-main)', borderColor: 'var(--btn-main)', color: 'white' }
                     : inputStyle
                 }
               >
@@ -524,7 +524,7 @@ export function ShiftForm({
           type="submit"
           disabled={gross <= 0}
           className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-40"
-          style={{ background: 'var(--status-good)', color: 'white' }}
+          style={{ background: 'var(--btn-good)', color: 'white' }}
         >
           {initial ? 'Save shift' : 'Log shift'}
         </button>

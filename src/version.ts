@@ -27,6 +27,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '11.2',
+    date: '2026-12-27',
+    headline: 'Autopays now stay marked as paid on the first open of the day; faster start, clearer icons and bigger buttons',
+  },
+  {
     version: '11.1',
     date: '2026-11-14',
     headline: 'The top bar no longer hides behind the iPhone clock and Dynamic Island',

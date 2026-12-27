@@ -16,6 +16,11 @@
   --cat-personal: #199e70;
   --cat-bill: #a371f7;
 
+  /* Filled buttons: the same hues, deep enough that white text on them reads
+     (4.5:1 or better; the status colours themselves manage about 3.4). */
+  --btn-good: #0a820a;
+  --btn-main: #2a6fc9;
+
   --status-good: #0ca30c;
   --status-warning: #fab219;
   --status-serious: #ec835a;
@@ -26,6 +31,42 @@ body {
   @apply antialiased;
   background: var(--surface-page);
   color: var(--text-primary);
+}
+
+button,
+a,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* A tap should be felt: without this nothing moves until the screen changes. */
+button:not(:disabled):active {
+  opacity: 0.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cat-installment);
+  outline-offset: 2px;
+}
+
+/* iPhones zoom the whole page in when a field under 16px is tapped, and leave
+   it zoomed. On touch screens every field is 16px. Unlayered, so it wins over
+   the size utilities. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .tabular-nums {

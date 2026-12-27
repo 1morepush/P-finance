@@ -73,11 +73,13 @@ function openSection(id: string) {
   }
 }
 
-function scrollTo(target: string) {
+/** Tries for a second: the tab may still be arriving. */
+function scrollTo(target: string, tries = 10) {
   const el =
     document.querySelector(`[data-find="${target}"]`) ??
     [...document.querySelectorAll('h1, h2, h3')].find((h) => h.textContent?.trim().startsWith(target))
-  el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  else if (tries > 0) setTimeout(() => scrollTo(target, tries - 1), 100)
 }
 
 /**

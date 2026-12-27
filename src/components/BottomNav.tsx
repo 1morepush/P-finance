@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react'
+import { CalendarIcon, DebtsIcon, HomeIcon, IncomeIcon, PlanIcon } from './icons'
+
 export type Tab = 'dashboard' | 'debts' | 'calendar' | 'income' | 'plan' | 'settings'
 
 // Settings is reached from the ⚙ in the header: it is visited rarely, and the
 // plan is worked through every week.
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Home', icon: '⌂' },
-  { id: 'debts', label: 'Debts', icon: '≣' },
-  { id: 'calendar', label: 'Calendar', icon: '🗓' },
-  { id: 'income', label: 'Income', icon: '↻' },
-  { id: 'plan', label: 'Plan', icon: '☑' },
+const TABS: { id: Tab; label: string; Icon: () => ReactNode }[] = [
+  { id: 'dashboard', label: 'Home', Icon: HomeIcon },
+  { id: 'debts', label: 'Debts', Icon: DebtsIcon },
+  { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
+  { id: 'income', label: 'Income', Icon: IncomeIcon },
+  { id: 'plan', label: 'Plan', Icon: PlanIcon },
 ]
 
 export function BottomNav({
@@ -29,10 +32,16 @@ export function BottomNav({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs"
+            aria-current={isActive ? 'page' : undefined}
+            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-xs font-medium"
             style={{ color: isActive ? 'var(--cat-installment)' : 'var(--text-muted)' }}
           >
-            <span className="text-lg leading-none">{tab.icon}</span>
+            <span
+              className="flex h-7 w-12 items-center justify-center rounded-full"
+              style={isActive ? { background: 'color-mix(in srgb, var(--cat-installment) 18%, transparent)' } : undefined}
+            >
+              <tab.Icon />
+            </span>
             {tab.label}
           </button>
         )

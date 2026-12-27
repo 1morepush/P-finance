@@ -370,7 +370,7 @@ export function MonthGrid({
                     type="button"
                     onClick={() => onPay(e)}
                     className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
-                    style={{ background: 'var(--status-good)', color: 'white' }}
+                    style={{ background: 'var(--btn-good)', color: 'white' }}
                   >
                     Pay
                   </button>
@@ -396,7 +396,7 @@ export function MonthGrid({
               type="button"
               onClick={() => payable.forEach(onPay)}
               className="mt-2 w-full rounded-lg py-1.5 text-[11px] font-medium"
-              style={{ background: 'var(--status-good)', color: 'white' }}
+              style={{ background: 'var(--btn-good)', color: 'white' }}
             >
               Mark all {payable.length} paid — {formatCurrency(sumEntries(payable))}
             </button>

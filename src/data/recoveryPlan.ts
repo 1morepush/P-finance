@@ -37,7 +37,7 @@ export interface PlanPhase {
 export const PHASES: PlanPhase[] = [
   {
     id: 'now',
-    title: 'Now (Nov 14-30)',
+    title: 'November (14-30)',
     from: '2026-11-14',
     to: '2026-11-30',
     tasks: [
