@@ -143,7 +143,7 @@ export function SafeCard({
             <button type="button" onClick={() => setEditing(false)} className="flex-1 rounded-lg py-2 text-sm" style={{ background: 'var(--surface-page)', color: 'var(--text-secondary)' }}>
               Cancel
             </button>
-            <button type="submit" className="flex-1 rounded-lg py-2 text-sm font-medium" style={{ background: 'var(--status-good)', color: 'white' }}>
+            <button type="submit" className="flex-1 rounded-lg py-2 text-sm font-medium" style={{ background: 'var(--btn-good)', color: 'white' }}>
               Save
             </button>
           </div>

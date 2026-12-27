@@ -186,7 +186,7 @@ export function Dashboard({
             onClick={logIncome}
             disabled={incomeAmount <= 0}
             className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-40"
-            style={{ background: 'var(--status-good)', color: 'white' }}
+            style={{ background: 'var(--btn-good)', color: 'white' }}
           >
             Log
           </button>
@@ -286,7 +286,7 @@ export function Dashboard({
                   onClick={applyExtraToDebt}
                   disabled={split.toExtraDebt <= 0}
                   className="flex-1 rounded-lg py-2 text-xs font-medium disabled:opacity-40"
-                  style={{ background: 'var(--cat-installment)', color: 'white' }}
+                  style={{ background: 'var(--btn-main)', color: 'white' }}
                 >
                   Apply extra to debt
                 </button>
@@ -295,7 +295,7 @@ export function Dashboard({
                   onClick={applyToSavings}
                   disabled={split.toSavings <= 0}
                   className="flex-1 rounded-lg py-2 text-xs font-medium disabled:opacity-40"
-                  style={{ background: 'var(--status-good)', color: 'white' }}
+                  style={{ background: 'var(--btn-good)', color: 'white' }}
                 >
                   Move to savings
                 </button>

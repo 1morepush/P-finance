@@ -52,7 +52,7 @@ export function ScreenshotImport({
   state,
   setState,
   label = '📷 Screenshot',
-  className = 'rounded-lg px-3 py-1.5 text-xs font-medium',
+  className = 'min-h-9 rounded-lg px-3 text-xs font-medium',
   style = { background: 'var(--surface-page)', color: 'var(--text-secondary)' },
 }: {
   state: AppState
@@ -355,7 +355,7 @@ export function ScreenshotImport({
                 onClick={apply}
                 disabled={chosen.length === 0}
                 className="rounded-lg py-2 text-sm font-medium disabled:opacity-40"
-                style={{ background: 'var(--status-good)', color: 'white' }}
+                style={{ background: 'var(--btn-good)', color: 'white' }}
               >
                 {chosen.length === 0
                   ? 'Nothing to update'

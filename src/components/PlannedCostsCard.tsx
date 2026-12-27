@@ -163,7 +163,7 @@ function CostRow({
                 setPaying(false)
               }}
               className="shrink-0 rounded-lg px-3 text-xs font-medium disabled:opacity-40"
-              style={{ background: 'var(--status-good)', color: 'white' }}
+              style={{ background: 'var(--btn-good)', color: 'white' }}
             >
               Save
             </button>
@@ -178,7 +178,7 @@ function CostRow({
                 className="flex-1 rounded-lg border px-2 py-1"
                 style={
                   from === f
-                    ? { background: 'var(--cat-installment)', borderColor: 'var(--cat-installment)', color: 'white' }
+                    ? { background: 'var(--btn-main)', borderColor: 'var(--btn-main)', color: 'white' }
                     : inputStyle
                 }
               >

@@ -322,7 +322,7 @@ export function Settings({
                 setUpdateNote(`Loaded the ${SEED_VERSION} figures.`)
               }}
               className="mt-2 w-full rounded-lg py-2 text-sm font-medium"
-              style={{ background: 'var(--cat-installment)', color: 'white' }}
+              style={{ background: 'var(--btn-main)', color: 'white' }}
             >
               Load the newest figures
             </button>

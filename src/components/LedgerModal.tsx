@@ -165,7 +165,7 @@ export function LedgerModal({
                       type="button"
                       onClick={() => saveNote(entry)}
                       className="flex-1 rounded-lg py-1.5 text-xs font-medium"
-                      style={{ background: 'var(--cat-installment)', color: 'white' }}
+                      style={{ background: 'var(--btn-main)', color: 'white' }}
                     >
                       Save note
                     </button>
@@ -300,7 +300,7 @@ export function LedgerModal({
             type="button"
             onClick={() => setAdding('payment')}
             className="flex-1 rounded-lg py-2 text-sm font-medium"
-            style={{ background: 'var(--status-good)', color: 'white' }}
+            style={{ background: 'var(--btn-good)', color: 'white' }}
           >
             − Record a payment
           </button>

@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   this.setState({ delivered: how === 'cancelled' ? null : `Backup ${how}.` })
                 }}
                 className="w-full rounded-lg py-2 text-sm font-medium"
-                style={{ background: 'var(--status-good)', color: 'white' }}
+                style={{ background: 'var(--btn-good)', color: 'white' }}
               >
                 Save a backup
               </button>
@@ -90,7 +90,7 @@ export class ErrorBoundary extends Component<Props, State> {
             type="button"
             onClick={() => location.reload()}
             className="mt-3 w-full rounded-lg py-2 text-sm font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             Reload the app
           </button>

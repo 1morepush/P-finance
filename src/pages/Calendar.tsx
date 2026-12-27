@@ -29,7 +29,7 @@ import {
 /** How far ahead the itemised list runs before collapsing into the payoff summary. */
 const DETAIL_MONTHS = 6
 /** Month grids shown before "Show more" — this month and the next five. */
-const STACKED_MONTHS = 6
+const STACKED_MONTHS = 3
 
 /** How far into the following month each month block looks ahead. */
 const LOOKAHEAD_DAYS = 14

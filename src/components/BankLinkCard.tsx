@@ -158,7 +158,7 @@ export function BankLinkCard({
               setNote('Saved on this phone. Not included in backups.')
             }}
             className="mt-3 w-full rounded-lg py-2 text-sm font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             Save
           </button>
@@ -226,7 +226,7 @@ export function BankLinkCard({
               disabled={busy !== null}
               onClick={() => void link()}
               className="flex-1 rounded-lg py-2 text-sm font-medium disabled:opacity-50"
-              style={{ background: 'var(--cat-installment)', color: 'white' }}
+              style={{ background: 'var(--btn-main)', color: 'white' }}
             >
               {busy === 'link' ? 'Opening Stripe…' : accounts.length ? 'Link another' : 'Link a bank account'}
             </button>

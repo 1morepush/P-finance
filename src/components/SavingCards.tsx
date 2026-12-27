@@ -107,7 +107,7 @@ export function FundsCard({
                   disabled={waiting}
                   onClick={() => setState((s) => moveToFund(s, f.id, f.perWeek))}
                   className="rounded-lg px-2.5 py-1 text-xs font-medium disabled:opacity-40"
-                  style={{ background: 'var(--status-good)', color: 'white' }}
+                  style={{ background: 'var(--btn-good)', color: 'white' }}
                 >
                   Moved {formatCurrency(f.perWeek).replace('.00', '')} from PNC
                 </button>
@@ -144,7 +144,7 @@ export function FundsCard({
                       setSpending(null)
                     }}
                     className="rounded-lg px-3 text-xs font-medium disabled:opacity-40"
-                    style={{ background: 'var(--cat-installment)', color: 'white' }}
+                    style={{ background: 'var(--btn-main)', color: 'white' }}
                   >
                     Take out
                   </button>

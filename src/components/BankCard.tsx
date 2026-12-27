@@ -2,12 +2,14 @@ import { useState, type ReactNode } from 'react'
 import type { AppState } from '../types'
 import { Card } from './Card'
 import { formatCurrency, formatDate } from '../lib/finance'
-import { formatShortDate } from '../lib/schedule'
+import { daysUntil, formatShortDate } from '../lib/schedule'
 import { floorStatus } from '../lib/recovery'
 import { addPending, cancelPending, markPosted, pendingOf, pendingTotal, setBankFromStatement, statementBalance } from '../lib/pending'
 
 const inputStyle = { background: 'var(--surface-page)', borderColor: 'var(--border)', color: 'var(--text-primary)' }
 const muted = { color: 'var(--text-muted)' }
+/** A week: the Sunday check-in is meant to refresh it at least that often. */
+const STALE_DAYS = 8
 const chip = { background: 'var(--surface-page)', color: 'var(--text-secondary)' }
 
 /**
@@ -32,6 +34,7 @@ export function BankCard({
   const waiting = pendingTotal(state)
   const floor = floorStatus(state)
   const bank = state.bankBalance.amount
+  const age = -daysUntil(state.bankBalance.updatedAt)
 
   function save() {
     const amount = Number(input)
@@ -73,6 +76,19 @@ export function BankCard({
           : `${formatCurrency(floor.toGo)} under the ${formatCurrency(floor.step!).replace('.00', '')} step of your ${formatCurrency(floor.target).replace('.00', '')} floor`}
         <span style={muted}> · updated {formatDate(state.bankBalance.updatedAt)}</span>
       </p>
+      {/* Safe to spend, the warning and the projection all start from this
+          figure, so an old one makes every one of them wrong. */}
+      {age >= STALE_DAYS && mode !== 'balance' && (
+        <button
+          type="button"
+          onClick={() => setMode('balance')}
+          className="mt-2 w-full rounded-lg p-2 text-left text-xs"
+          style={{ background: 'var(--surface-page)', color: 'var(--status-warning)' }}
+        >
+          This balance is {age} days old, so the numbers below may be off.{' '}
+          <span className="font-medium underline">Update it</span>
+        </button>
+      )}
 
       {pending.length > 0 && (
         <div className="mt-3 rounded-lg p-2" style={{ background: 'var(--surface-page)' }} data-pending>
@@ -98,7 +114,7 @@ export function BankCard({
                     type="button"
                     onClick={() => setState((s) => markPosted(s, o.id))}
                     className="rounded-md px-2 py-1 font-medium"
-                    style={{ background: 'var(--status-good)', color: 'white' }}
+                    style={{ background: 'var(--btn-good)', color: 'white' }}
                   >
                     It's out
                   </button>
@@ -121,8 +137,8 @@ export function BankCard({
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-lg px-3 py-1.5 text-xs font-medium"
-          style={mode === 'balance' ? { background: 'var(--cat-installment)', color: 'white' } : chip}
+          className="min-h-9 rounded-lg px-3 text-xs font-medium"
+          style={mode === 'balance' ? { background: 'var(--btn-main)', color: 'white' } : chip}
           onClick={() => {
             setMode(mode === 'balance' ? 'none' : 'balance')
             setInput('')
@@ -133,8 +149,8 @@ export function BankCard({
         {actions}
         <button
           type="button"
-          className="rounded-lg px-3 py-1.5 text-xs font-medium"
-          style={mode === 'sent' ? { background: 'var(--cat-installment)', color: 'white' } : chip}
+          className="min-h-9 rounded-lg px-3 text-xs font-medium"
+          style={mode === 'sent' ? { background: 'var(--btn-main)', color: 'white' } : chip}
           onClick={() => {
             setMode(mode === 'sent' ? 'none' : 'sent')
             setInput('')
@@ -179,7 +195,7 @@ export function BankCard({
             <button
               type="submit"
               className="rounded-lg px-4 py-2 text-sm font-medium"
-              style={{ background: 'var(--cat-installment)', color: 'white' }}
+              style={{ background: 'var(--btn-main)', color: 'white' }}
             >
               Save
             </button>

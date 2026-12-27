@@ -570,7 +570,7 @@ function newDebt(s: Scan, state: AppState, raw: string): ParseResult {
 
 /** Shown under the box so the grammar is discoverable rather than guessed at. */
 export const EXAMPLES = [
-  'paid 50 toward Omio',
+  'paid 50 toward Apple Card',
   'put 100 on my highest APR',
   'paid off Tokyo',
   'got paid 335',

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AppState, Expense, IncomeSource, Shift } from '../types'
 import { Card } from '../components/Card'
+import { Section } from '../components/Section'
 import { Modal } from '../components/Modal'
 import { IncomeForm } from '../components/IncomeForm'
 import { ShiftForm } from '../components/ShiftForm'
@@ -125,6 +126,38 @@ export function Income({
   const expenseTotal = monthlyExpenses(state)
   const expenses = [...state.expenses].sort((a, b) => expenseMonthly(b) - expenseMonthly(a))
 
+  const sourceRow = (src: IncomeSource) => (
+    <Card key={src.id} className="cursor-pointer" >
+      <div onClick={() => setEditing(src)} className="flex items-start justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-block h-2 w-2 rounded-full"
+              style={{ background: src.active ? 'var(--status-good)' : 'var(--text-muted)' }}
+            />
+            <span className="font-medium">{src.name}</span>
+          </div>
+          {src.notes && (
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+              {src.notes}
+            </p>
+          )}
+        </div>
+        <div className="text-right">
+          <div className="tabular-nums font-semibold">{formatCurrency(src.amount)}</div>
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {src.frequency}
+          </div>
+          {src.endsOn && (
+            <div className="text-xs font-medium" style={{ color: 'var(--status-warning)' }}>
+              ends {formatDate(src.endsOn)}
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+
   return (
     <div className="flex flex-col gap-4 p-4 pb-24">
       <div className="flex items-center justify-between">
@@ -133,44 +166,23 @@ export function Income({
           type="button"
           onClick={() => setEditing('new')}
           className="rounded-lg px-3 py-1.5 text-sm font-medium"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           + Add source
         </button>
       </div>
 
       <div className="flex flex-col gap-3">
-        {state.incomeSources.map((src) => (
-          <Card key={src.id} className="cursor-pointer" >
-            <div onClick={() => setEditing(src)} className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="inline-block h-2 w-2 rounded-full"
-                    style={{ background: src.active ? 'var(--status-good)' : 'var(--text-muted)' }}
-                  />
-                  <span className="font-medium">{src.name}</span>
-                </div>
-                {src.notes && (
-                  <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    {src.notes}
-                  </p>
-                )}
-              </div>
-              <div className="text-right">
-                <div className="tabular-nums font-semibold">{formatCurrency(src.amount)}</div>
-                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  {src.frequency}
-                </div>
-                {src.endsOn && (
-                  <div className="text-xs font-medium" style={{ color: 'var(--status-warning)' }}>
-                    ends {formatDate(src.endsOn)}
-                  </div>
-                )}
-              </div>
-            </div>
-          </Card>
-        ))}
+        {state.incomeSources.filter((src) => src.active).map(sourceRow)}
+        {state.incomeSources.some((src) => !src.active) && (
+          <Section
+            id="income-ended"
+            title="Ended"
+            summary={`${state.incomeSources.filter((src) => !src.active).length} that no longer pay`}
+          >
+            {state.incomeSources.filter((src) => !src.active).map(sourceRow)}
+          </Section>
+        )}
       </div>
 
       <PendingClaimsCard state={state} />
@@ -186,7 +198,7 @@ export function Income({
           type="button"
           onClick={() => setExpenseModal('new')}
           className="rounded-lg px-3 py-1.5 text-sm font-medium"
-          style={{ background: 'var(--cat-installment)', color: 'white' }}
+          style={{ background: 'var(--btn-main)', color: 'white' }}
         >
           + Add expense
         </button>
@@ -246,7 +258,7 @@ export function Income({
           type="button"
           onClick={() => showShift('new')}
           className="rounded-lg px-3 py-1.5 text-sm font-medium"
-          style={{ background: 'var(--status-good)', color: 'white' }}
+          style={{ background: 'var(--btn-good)', color: 'white' }}
         >
           + Log shift
         </button>

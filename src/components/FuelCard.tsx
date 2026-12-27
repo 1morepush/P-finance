@@ -154,7 +154,7 @@ export function FuelCard({
             type="button"
             onClick={saveVehicle}
             className="mt-2 w-full rounded-lg py-2 text-xs font-medium"
-            style={{ background: 'var(--cat-installment)', color: 'white' }}
+            style={{ background: 'var(--btn-main)', color: 'white' }}
           >
             Save
           </button>
