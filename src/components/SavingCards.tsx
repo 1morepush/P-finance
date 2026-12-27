@@ -5,8 +5,7 @@ import { formatCurrency } from '../lib/finance'
 import { floorStatus, fundsOf, moveToFund, spendFromFund } from '../lib/recovery'
 
 /**
- * The checking floor, built in steps. The Sep 14 overdraft cost $36 and
- * started a rough week; this is what stops the next one.
+ * The checking floor, built in steps. An overdraft is what it is there to stop.
  */
 export function FloorCard({ state }: { state: AppState }) {
   const f = floorStatus(state)
@@ -43,7 +42,7 @@ export function FloorCard({ state }: { state: AppState }) {
       </div>
       <p className="mt-2 text-sm">
         {f.reached ? (
-          <span style={{ color: 'var(--status-good)' }}>✓ PNC is at or above the floor.</span>
+          <span style={{ color: 'var(--status-good)' }}>✓ Checking is at or above the floor.</span>
         ) : (
           <>
             {formatCurrency(bank)} now — <strong>{formatCurrency(f.toGo)}</strong> to the{' '}
@@ -52,18 +51,17 @@ export function FloorCard({ state }: { state: AppState }) {
         )}
       </p>
       <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-        Build PNC to {formatCurrency(f.target).replace('.00', '')} in steps:{' '}
+        Build checking to {formatCurrency(f.target).replace('.00', '')} in steps:{' '}
         {f.steps.map((s) => formatCurrency(s).replace('.00', '')).join(', then ')}. Don't spend below it except in a true
-        emergency. The Sep 14 overdraft cost $36 and started a rough week, and this floor is what stops
-        the next one.
+        emergency. This floor is what stops an overdraft.
       </p>
     </Card>
   )
 }
 
 /**
- * Sinking funds, kept in Capital One 360 or SoFi, away from the PNC autopays.
- * Moving money in takes it out of the PNC balance here too.
+ * Sinking funds, kept in a separate account, away from the autopays.
+ * Moving money in takes it out of the bank balance here too.
  */
 export function FundsCard({
   state,
@@ -81,7 +79,7 @@ export function FundsCard({
         Sinking funds
       </h2>
       <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-        Keep these in your Capital One 360 or SoFi account, away from the PNC autopays.
+        Keep these in a separate savings account, away from the autopays.
       </p>
       <div className="mt-2 flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
         {fundsOf(state).map((f) => {
@@ -109,7 +107,7 @@ export function FundsCard({
                   className="rounded-lg px-2.5 py-1 text-xs font-medium disabled:opacity-40"
                   style={{ background: 'var(--btn-good)', color: 'white' }}
                 >
-                  Moved {formatCurrency(f.perWeek).replace('.00', '')} from PNC
+                  Moved {formatCurrency(f.perWeek).replace('.00', '')} from checking
                 </button>
                 <button
                   type="button"

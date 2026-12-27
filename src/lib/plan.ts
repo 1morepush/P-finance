@@ -103,7 +103,7 @@ export function dashRate(shifts: Shift[], wages: PaycheckInputs | undefined, ent
     return null
   }
 
-  // Gig profit is taxed on top of the FedEx wages, so at their marginal rate.
+  // Gig profit is taxed on top of the wages, so at their marginal rate.
   const wageTaxable = wages
     ? Math.max(
         estimatePaycheck(wages).yearGross -

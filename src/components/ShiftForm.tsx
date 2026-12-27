@@ -11,7 +11,7 @@ const inputStyle = {
   color: 'var(--text-primary)',
 }
 
-const PLATFORMS = ['DoorDash', 'Uber Eats', 'Instacart', 'Grubhub', 'Amazon Flex', 'Instawork', 'Other']
+const PLATFORMS = ['DoorDash', 'Uber Eats', 'Instacart', 'Grubhub', 'Amazon Flex', 'Shift app', 'Other']
 
 export function ShiftForm({
   initial,
@@ -326,8 +326,8 @@ export function ShiftForm({
           <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             {paidAs === 'W-2'
               ? "Employees can't deduct driving for their job, so these miles stay out of the deduction."
-              : platform === 'Instawork'
-                ? 'Instawork says on each listing whether it pays W-2 or 1099 — check before you pick.'
+              : platform === 'Shift app'
+                ? 'Shift apps say on each listing whether it pays W-2 or 1099 — check before you pick.'
                 : 'DoorDash and the other delivery apps pay as 1099, so these miles are deductible.'}
           </p>
         </div>

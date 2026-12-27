@@ -158,7 +158,7 @@ export function Calendar({
             ? thisWeek.paychecks > 0
               ? `, plus ${thisWeek.paychecks} paycheck${thisWeek.paychecks === 1 ? '' : 's'}`
               : ', with no payday before then'
-            : ' — no pay counted yet; add it under Income → FedEx paycheck estimate'}
+            : ' — no pay counted yet; add it under Income → Paycheck estimate'}
           . The green figure under each week's total in the calendar carries this forward.
           {state.bankBalance.updatedAt < now && ' Update the balance on Home for a truer figure.'}
         </p>

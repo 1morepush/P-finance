@@ -95,12 +95,12 @@ export function PaidOffForm({
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={fromBank} onChange={(e) => setFromBank(e.target.checked)} />
-        It came out of PNC checking
+        It came out of checking
       </label>
       {fromBank && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={notPosted} onChange={(e) => setNotPosted(e.target.checked)} />
-          PNC hasn't taken it out yet
+          The bank hasn't taken it out yet
         </label>
       )}
       {!fromBank && (

@@ -115,7 +115,7 @@ export function PaymentForm({
       {fromBank && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={notPosted} onChange={(e) => setNotPosted(e.target.checked)} />
-          PNC hasn't taken it out yet
+          The bank hasn't taken it out yet
         </label>
       )}
 

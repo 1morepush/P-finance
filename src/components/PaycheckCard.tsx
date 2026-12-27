@@ -3,8 +3,8 @@ import type { AppState, IncomeSource, PayFrequency, PaycheckInputs } from '../ty
 import { Card } from './Card'
 import { formatCurrency } from '../lib/finance'
 import { DEFAULT_PAYCHECK, estimatePaycheck } from '../lib/paycheck'
+import { WAGES_ID, isWages } from '../lib/wages'
 
-const FEDEX_SOURCE_ID = 'income-fedex'
 
 const inputStyle = {
   background: 'var(--surface-page)',
@@ -18,7 +18,7 @@ const FREQUENCIES: { value: PayFrequency; label: string }[] = [
   { value: 'monthly', label: 'Monthly' },
 ]
 
-/** How each frequency reads after an amount: "$662.58 a week", never "a two weeks". */
+/** How each frequency reads after an amount: "$500.00 a week", never "a two weeks". */
 const EVERY: Record<PayFrequency, string> = { weekly: 'a week', biweekly: 'every two weeks', monthly: 'a month' }
 
 function Line({ label, amount, minus, strong }: { label: string; amount: number; minus?: boolean; strong?: boolean }) {
@@ -67,14 +67,14 @@ export function PaycheckCard({
     setState((s) => ({ ...s, paycheck: { ...inputs, ...patch } }))
   }
 
-  const existing = state.incomeSources.find((s) => s.id === FEDEX_SOURCE_ID)
+  const existing = state.incomeSources.find(isWages)
   const inSync =
     existing && Math.abs(existing.amount - est.net) < 0.005 && existing.frequency === inputs.frequency
 
   function saveAsIncome() {
     const source: IncomeSource = {
-      id: FEDEX_SOURCE_ID,
-      name: 'FedEx',
+      id: existing?.id ?? WAGES_ID,
+      name: existing?.name ?? 'Paycheck',
       amount: est.net,
       frequency: inputs.frequency,
       active: true,
@@ -82,14 +82,14 @@ export function PaycheckCard({
     }
     setState((s) => ({
       ...s,
-      incomeSources: s.incomeSources.some((x) => x.id === FEDEX_SOURCE_ID)
-        ? s.incomeSources.map((x) => (x.id === FEDEX_SOURCE_ID ? source : x))
+      incomeSources: s.incomeSources.some((x) => x.id === source.id)
+        ? s.incomeSources.map((x) => (x.id === source.id ? source : x))
         : [...s.incomeSources, source],
     }))
     setNote(
       existing
-        ? `FedEx income updated to ${formatCurrency(est.net)} ${every}.`
-        : `Added FedEx at ${formatCurrency(est.net)} ${every}. Your runway and weekly plan now count it.`,
+        ? `Paycheck income updated to ${formatCurrency(est.net)} ${every}.`
+        : `Added your paycheck at ${formatCurrency(est.net)} ${every}. Your runway and weekly plan now count it.`,
     )
   }
 
@@ -117,7 +117,7 @@ export function PaycheckCard({
   return (
     <Card>
       <h2 className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-        FedEx paycheck estimate
+        Paycheck estimate
       </h2>
       <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
         What actually lands in the bank after tax. North Carolina, 2026 rates.
@@ -224,10 +224,10 @@ export function PaycheckCard({
             style={{ background: 'var(--btn-good)', color: 'white' }}
           >
             {inSync
-              ? 'Saved as your FedEx income'
+              ? 'Saved as your paycheck income'
               : existing
-                ? `Update FedEx income to ${formatCurrency(est.net)} ${every}`
-                : `Add as my FedEx income (${formatCurrency(est.net)} ${every})`}
+                ? `Update paycheck income to ${formatCurrency(est.net)} ${every}`
+                : `Add as my paycheck income (${formatCurrency(est.net)} ${every})`}
           </button>
         </>
       )}

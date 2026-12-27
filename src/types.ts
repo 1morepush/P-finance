@@ -1,3 +1,5 @@
+import type { MoneyPlan } from './data/plan'
+
 /** The lender/product a debt sits with. Drives grouping and display. */
 export type DebtProduct =
   | 'personal'
@@ -348,8 +350,6 @@ export interface AppState {
    * before stamping existed, which is treated as out of date.
    */
   seedVersion?: string
-  /** A seed version the user chose to skip, so it is not offered again. */
-  skippedSeedVersion?: string
   /**
    * The app version whose changes this device has already been shown. Absent
    * on data saved before versions existed, which reads as "has not seen this
@@ -395,8 +395,8 @@ export interface AppState {
    * app shows more than the balance here by their total until they post.
    */
   pendingOutflows?: PendingOutflow[]
-  /** The plan this device has been moved onto; see `PLAN_VERSION`. */
-  planVersion?: string
+  /** This person's own plan, loaded from their private file. Never in the code. */
+  moneyPlan?: MoneyPlan
 }
 
 /** A payment sent but not yet out of the bank. */

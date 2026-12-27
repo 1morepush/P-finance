@@ -112,7 +112,7 @@ export function PaycheckPlanCard({
       </p>
 
       <div className="mt-2 flex flex-col gap-1 rounded-lg p-2" style={{ background: 'var(--surface-page)' }}>
-        <Row label={hasPay ? 'FedEx take-home' : 'FedEx take-home (enter your pay above)'} amount={plan.income} />
+        <Row label={hasPay ? 'Take-home pay' : 'Take-home pay (enter your pay above)'} amount={plan.income} />
         {state.paycheck && state.paycheck.frequency !== 'weekly' && hasPay && (
           <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
             Your pay spread evenly by week — the app doesn't know which week payday falls in.

@@ -1,3 +1,4 @@
+import { NEVER } from '../data/seed'
 import { useState, type ReactNode } from 'react'
 import type { AppState } from '../types'
 import { Card } from './Card'
@@ -14,8 +15,8 @@ const chip = { background: 'var(--surface-page)', color: 'var(--text-secondary)'
 
 /**
  * The balance, and the one-tap ways to bring it up to date. Shows what is
- * really there; when something sent has not left PNC yet, it also says what
- * PNC itself will be showing, so the two can be checked against each other.
+ * really there; when something sent has not left the bank yet, it also says what
+ * the bank itself will be showing, so the two can be checked against each other.
  */
 export function BankCard({
   state,
@@ -34,7 +35,8 @@ export function BankCard({
   const waiting = pendingTotal(state)
   const floor = floorStatus(state)
   const bank = state.bankBalance.amount
-  const age = -daysUntil(state.bankBalance.updatedAt)
+  const entered = state.bankBalance.updatedAt !== NEVER
+  const age = entered ? -daysUntil(state.bankBalance.updatedAt) : 0
 
   function save() {
     const amount = Number(input)
@@ -74,7 +76,7 @@ export function BankCard({
         {floor.reached
           ? `✓ Above your ${formatCurrency(floor.target).replace('.00', '')} floor`
           : `${formatCurrency(floor.toGo)} under the ${formatCurrency(floor.step!).replace('.00', '')} step of your ${formatCurrency(floor.target).replace('.00', '')} floor`}
-        <span style={muted}> · updated {formatDate(state.bankBalance.updatedAt)}</span>
+        <span style={muted}> · {entered ? `updated ${formatDate(state.bankBalance.updatedAt)}` : 'not entered yet'}</span>
       </p>
       {/* Safe to spend, the warning and the projection all start from this
           figure, so an old one makes every one of them wrong. */}
@@ -94,7 +96,7 @@ export function BankCard({
         <div className="mt-3 rounded-lg p-2" style={{ background: 'var(--surface-page)' }} data-pending>
           <div className="flex items-baseline justify-between gap-2 text-xs">
             <span style={{ color: 'var(--text-secondary)' }}>
-              PNC still shows <strong className="tabular-nums">{formatCurrency(statementBalance(state))}</strong>
+              The bank still shows <strong className="tabular-nums">{formatCurrency(statementBalance(state))}</strong>
             </span>
             <span className="tabular-nums" style={muted}>
               {formatCurrency(waiting)} not out yet
@@ -171,7 +173,7 @@ export function BankCard({
           {mode === 'sent' && (
             <input
               type="text"
-              placeholder="What was it? e.g. Venmo to Liv"
+              placeholder="What was it? e.g. Sent to a friend"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               className="w-full rounded-lg border px-3 py-2 text-sm"
@@ -185,12 +187,12 @@ export function BankCard({
               inputMode="decimal"
               step="0.01"
               autoFocus
-              placeholder={mode === 'sent' ? 'Amount sent' : 'What PNC shows now'}
+              placeholder={mode === 'sent' ? 'Amount sent' : 'What the bank shows now'}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               className="w-full rounded-lg border px-3 py-2 text-sm"
               style={inputStyle}
-              aria-label={mode === 'sent' ? 'Amount sent' : 'What PNC shows now'}
+              aria-label={mode === 'sent' ? 'Amount sent' : 'What the bank shows now'}
             />
             <button
               type="submit"
@@ -202,10 +204,10 @@ export function BankCard({
           </div>
           <p className="text-[11px]" style={muted}>
             {mode === 'sent'
-              ? "For money you've sent that PNC hasn't taken yet. It comes off your balance here now, and you tap \"It's out\" when PNC catches up."
+              ? "For money you've sent that the bank hasn't taken yet. It comes off your balance here now, and you tap \"It's out\" when the bank catches up."
               : waiting > 0
-                ? `Type the available balance PNC shows. The ${formatCurrency(waiting)} not out yet is taken off for you.`
-                : 'Type the available balance PNC shows.'}
+                ? `Type the available balance the bank shows. The ${formatCurrency(waiting)} not out yet is taken off for you.`
+                : 'Type the available balance the bank shows.'}
           </p>
         </form>
       )}

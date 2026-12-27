@@ -33,7 +33,7 @@ export function addMonths(iso: string, n: number): string {
 
 /**
  * How many payments are left: balance ÷ payment, rounded up — but to the cent
- * first. Two $74.49 payments off $223.47 leave $74.49000000000002 in floating
+ * first. Two payments off a three-payment balance can leave a stray fraction of a cent in floating
  * point, which a bare ceil reads as two payments rather than one.
  */
 export function paymentsLeft(balance: number, payment: number): number {
@@ -46,7 +46,7 @@ function daysBetween(a: string, b: string): number {
 
 /**
  * Days between instalments of a two-weekly plan. Usually 14, but not always:
- * PayPal spaced the oil-change plan 16 days apart (Oct 19, Nov 4, Nov 20). When
+ * PayPal can space a plan 16 days apart rather than 14. When
  * the recorded final date splits the remaining payments into equal whole-day
  * gaps, those gaps are the schedule; otherwise it is the usual fortnight.
  */

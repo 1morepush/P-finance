@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { AppState } from '../types'
-import { SEED_DATE, SEED_VERSION, seedState } from '../data/seed'
+import type { MoneyPlan } from '../data/plan'
+import { emptyState } from '../data/seed'
 import { replayManualPayments } from './payments'
-import { FLOOR_TARGET, OLD_FLOOR_TARGET, PLAN_VERSION } from '../data/recoveryPlan'
 import { mergePlannedCosts } from './plannedCosts'
 import { today } from './schedule'
 import { APP_VERSION } from '../version'
@@ -43,8 +43,8 @@ function writeRaw(key: string, value: string): boolean {
 function loadState(): AppState {
   const raw = readRaw(STORAGE_KEY)
   if (!raw) {
-    // Drop any v1 payload so it can't be picked up later, and start from the
-    // current source-of-truth seed.
+    // Drop any v1 payload so it can't be picked up later, and start
+    // empty.
     try {
       LEGACY_KEYS.forEach((k) => localStorage.removeItem(k))
     } catch {
@@ -54,14 +54,14 @@ function loadState(): AppState {
     // version, it started on it — so stamp the version rather than greet a
     // first-time user with a list of what changed since a version they never
     // had.
-    return { ...seedState, lastSeenVersion: APP_VERSION, planVersion: PLAN_VERSION }
+    return { ...emptyState, lastSeenVersion: APP_VERSION }
   }
   try {
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return seedState
+    if (!parsed || typeof parsed !== 'object') return emptyState
     return merge(parsed as Partial<AppState>)
   } catch {
-    return seedState
+    return emptyState
   }
 }
 
@@ -80,6 +80,19 @@ const COLLECTIONS = [
   'funds',
 ] as const
 
+/** Whether this has everything the Plan tab draws, so a damaged file cannot blank it. */
+function isPlan(p: unknown): p is MoneyPlan {
+  if (!p || typeof p !== 'object') return false
+  const m = p as Record<string, unknown>
+  const lists = ['phases', 'lumpSteps', 'moneyComing', 'costCuts', 'earning', 'earningNotes', 'rules', 'paycheckOrder', 'checkIn']
+  return (
+    lists.every((k) => Array.isArray(m[k])) &&
+    (m.phases as { tasks?: unknown }[]).length > 0 &&
+    (m.phases as { tasks?: unknown }[]).every((x) => Array.isArray(x?.tasks)) &&
+    ['updated', 'intro', 'lumpTitle'].every((k) => typeof m[k] === 'string')
+  )
+}
+
 /**
  * Drops any collection that is not an array so the seed's own is used instead.
  * A hand-edited or truncated import with `payments: null` would otherwise
@@ -92,6 +105,7 @@ function sound(parsed: Partial<AppState>): Partial<AppState> {
   }
   if (!out.bankBalance || typeof out.bankBalance.amount !== 'number') delete out.bankBalance
   if (typeof out.savingsBalance !== 'number') delete out.savingsBalance
+  if (!isPlan(out.moneyPlan)) delete out.moneyPlan
   if (!out.planDone || typeof out.planDone !== 'object' || Array.isArray(out.planDone)) delete out.planDone
   if (out.checkIn && (typeof out.checkIn.week !== 'string' || !Array.isArray(out.checkIn.done))) delete out.checkIn
   // A vehicle missing its figures would divide by undefined and print NaN
@@ -119,7 +133,7 @@ function sound(parsed: Partial<AppState>): Partial<AppState> {
 function merge(raw: Partial<AppState>): AppState {
   const parsed = sound(raw)
   return {
-    ...seedState,
+    ...emptyState,
     ...parsed,
     // Must come from the saved payload alone. Spreading the seed over data that
     // predates stamping would hand it the current version and the device would
@@ -128,16 +142,7 @@ function merge(raw: Partial<AppState>): AppState {
     // Same reasoning as seedVersion: taking this from the seed would tell a
     // device that has never exported that it is safely backed up.
     lastBackupAt: parsed.lastBackupAt,
-    settings: {
-      ...seedState.settings,
-      ...parsed.settings,
-      // A device still on the first plan carries its $300 floor. The current
-      // plan keeps $1,500; a floor set to anything else was set by hand and stays.
-      ...(parsed.planVersion !== PLAN_VERSION && parsed.settings?.checkingFloor === OLD_FLOOR_TARGET
-        ? { checkingFloor: FLOOR_TARGET }
-        : {}),
-    },
-    planVersion: PLAN_VERSION,
+    settings: { ...emptyState.settings, ...parsed.settings },
   }
 }
 
@@ -155,65 +160,81 @@ export function useAppState() {
   return [state, setState, persisted] as const
 }
 
-/** Collections that come from the reconciled source table rather than from use. */
-const SEEDED_KEYS = ['debts', 'clearedDebts', 'pendingClaims', 'incomeSources'] as const
+/**
+ * The private file: a person's plan, and optionally a set of figures. Kept off
+ * the public site and loaded by hand, it is the only way either gets here
+ * other than being typed in.
+ */
+export interface PrivateFile {
+  kind: 'p-finance-private'
+  version: string
+  figures?: Pick<
+    AppState,
+    'bankBalance' | 'debts' | 'clearedDebts' | 'pendingClaims' | 'incomeSources' | 'expenses' | 'plannedCosts' | 'vehicle'
+  > & {
+    version: string
+    /** When the lender figures were taken; payments logged since are re-applied. */
+    date: string
+  }
+  moneyPlan?: MoneyPlan
+}
 
-/** True when the app ships figures newer than the ones this device is holding. */
-export function seedUpdateAvailable(state: AppState): boolean {
-  return state.seedVersion !== SEED_VERSION && state.skippedSeedVersion !== SEED_VERSION
+/** The file, if this text is one; null if it is something else, such as a backup. */
+export function parsePrivateFile(raw: string): PrivateFile | null {
+  const p = JSON.parse(raw) as PrivateFile | null
+  if (!p || p.kind !== 'p-finance-private') return null
+  if (p.moneyPlan !== undefined && !isPlan(p.moneyPlan)) throw new Error('The plan in that file is incomplete.')
+  if (p.figures !== undefined && (!Array.isArray(p.figures.debts) || typeof p.figures.version !== 'string'))
+    throw new Error('The figures in that file are incomplete.')
+  return p
+}
+
+/** Whether loading it would replace this device's figures, or only its plan. */
+export function bringsFigures(state: AppState, file: PrivateFile): boolean {
+  return file.figures !== undefined && state.seedVersion !== file.figures.version
+}
+
+/** Loads the plan, and the figures only where this device does not already have that set. */
+export function applyPrivateFile(state: AppState, file: PrivateFile): AppState {
+  const next = file.figures && bringsFigures(state, file) ? applyFigures(state, file.figures) : state
+  return file.moneyPlan ? { ...next, moneyPlan: file.moneyPlan } : next
 }
 
 /**
- * Takes the newer figures, replacing only the seeded collections. Everything
- * earned through use — bank balance, savings, logged payments, income entries
- * and settings — is left untouched.
+ * Takes newer figures. Debts, the cleared log and claims are replaced; what
+ * was earned through use — savings, logged payments, shifts, settings — is not.
  *
- * Payments logged by hand since the figures' own date are then re-applied to
- * the fresh balances. The table reflects what the lender knew on that date; a
- * $500 sent to the card the day after is not in it, and simply keeping the
- * record while the balance snapped back to the old figure meant the money had
- * gone out of the bank and not come off the debt.
+ * Payments logged by hand since the figures' own date are re-applied to the
+ * fresh balances: the table is what the lender knew that day, and money sent
+ * the day after is not in it.
  */
-export function applySeedUpdate(state: AppState): AppState {
-  const next = { ...state, seedVersion: SEED_VERSION, skippedSeedVersion: undefined }
-  for (const key of SEEDED_KEYS) {
-    Object.assign(next, { [key]: seedState[key] })
+function applyFigures(state: AppState, f: NonNullable<PrivateFile['figures']>): AppState {
+  const merged = sound(f as Partial<AppState>)
+  const next: AppState = {
+    ...state,
+    seedVersion: f.version,
+    debts: merged.debts ?? state.debts,
+    clearedDebts: merged.clearedDebts ?? state.clearedDebts,
+    pendingClaims: merged.pendingClaims ?? state.pendingClaims,
+    vehicle: state.vehicle?.observedMpg ? state.vehicle : (merged.vehicle ?? state.vehicle),
   }
-  // An income source added on this device — a new job, a side gig — is not in
-  // the figures and so is not the figures' to replace. Swapping the list in
-  // wholesale deleted it without a word. Sources the figures do carry are
-  // still refreshed from them.
-  const seeded = new Set(seedState.incomeSources.map((s) => s.id))
-  next.incomeSources = [...next.incomeSources, ...state.incomeSources.filter((s) => !seeded.has(s.id))]
-  // Living costs follow the same rule as income sources. A cost added on this
-  // device is its own and is kept. A cost the figures carry is refreshed from
-  // them — that is how a correction such as a due date reaches a phone that
-  // already has the cost. One exception: a date set on the device survives
-  // when the figures have none, since the figures cannot know it.
-  // Without any of this, costs supplied with the figures reached a fresh
-  // install and never a phone that had opened the app before.
-  const seededCosts = new Set(seedState.expenses.map((e) => e.id))
-  const mine = new Map(state.expenses.map((e) => [e.id, e]))
+  // Income sources and living costs added on this device are its own and stay.
+  const sources = merged.incomeSources ?? []
+  const costs = merged.expenses ?? []
+  const has = (list: { id: string }[], id: string) => list.some((x) => x.id === id)
+  next.incomeSources = [...sources, ...state.incomeSources.filter((x) => !has(sources, x.id))]
+  // A due date set here survives where the figures have none to offer.
   next.expenses = [
-    ...state.expenses.filter((e) => !seededCosts.has(e.id)),
-    ...seedState.expenses.map((e) => {
-      const here = mine.get(e.id)
+    ...state.expenses.filter((x) => !has(costs, x.id)),
+    ...costs.map((e) => {
+      const here = state.expenses.find((x) => x.id === e.id)
       return !e.nextDue && here?.nextDue ? { ...e, nextDue: here.nextDue } : e
     }),
   ]
-  // Planned costs refresh from the figures too, but one paid on this device
-  // stays paid — the figures cannot know it happened.
-  next.plannedCosts = mergePlannedCosts(state.plannedCosts, seedState.plannedCosts ?? [])
-  // The figures can carry a bank balance read off the bank the same day. It
-  // replaces the phone's only when it is at least as recent, so a balance
-  // typed in after the figures were made is never overwritten.
-  if (seedState.bankBalance.updatedAt >= state.bankBalance.updatedAt) next.bankBalance = seedState.bankBalance
-  return replayManualPayments(next, SEED_DATE)
-}
-
-/** Keeps this device's own figures, and stops offering this particular update. */
-export function skipSeedUpdate(state: AppState): AppState {
-  return { ...state, skippedSeedVersion: SEED_VERSION }
+  next.plannedCosts = mergePlannedCosts(state.plannedCosts, f.plannedCosts ?? [])
+  // Only a bank balance at least as recent replaces the one here.
+  if (merged.bankBalance && merged.bankBalance.updatedAt >= state.bankBalance.updatedAt) next.bankBalance = merged.bankBalance
+  return replayManualPayments(next, f.date)
 }
 
 export function exportStateAsJson(state: AppState): string {
@@ -263,13 +284,13 @@ export function rawSavedState(): string | null {
   return readRaw(STORAGE_KEY)
 }
 
-/** Discards saved data and returns to the seeded source-of-truth figures. */
-export function resetToSeed(): AppState {
+/** Erases everything saved on this device. */
+export function eraseAll(): AppState {
   try {
     localStorage.removeItem(STORAGE_KEY)
     LEGACY_KEYS.forEach((k) => localStorage.removeItem(k))
   } catch {
     // The in-memory reset below still applies.
   }
-  return seedState
+  return emptyState
 }

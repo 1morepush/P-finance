@@ -1,13 +1,5 @@
 import type { AppState, SinkingFund } from '../types'
-import {
-  DEFAULT_FUNDS,
-  FLOOR_STEPS,
-  FLOOR_TARGET,
-  LUMP_SUM,
-  PHASES,
-  type PlanPhase,
-  type PlanTask,
-} from '../data/recoveryPlan'
+import { DEFAULT_FUNDS, FLOOR_STEPS, FLOOR_TARGET, planOf, type PlanPhase, type PlanTask } from '../data/plan'
 import { startOfWeek, today } from './schedule'
 
 /**
@@ -28,8 +20,9 @@ export function toggleTask(state: AppState, id: string, now = today()): AppState
 }
 
 /** The phase whose window holds today; before the plan starts, the first. */
-export function currentPhase(now = today()): PlanPhase {
-  return PHASES.find((p) => p.from <= now && now <= p.to) ?? (now < PHASES[0].from ? PHASES[0] : PHASES[PHASES.length - 1])
+export function currentPhase(state: AppState, now = today()): PlanPhase {
+  const { phases } = planOf(state)
+  return phases.find((p) => p.from <= now && now <= p.to) ?? (now < phases[0].from ? phases[0] : phases[phases.length - 1])
 }
 
 export interface OpenTask extends PlanTask {
@@ -44,11 +37,12 @@ export interface OpenTask extends PlanTask {
  * the plan's own order.
  */
 export function openTasks(state: AppState, now = today()): OpenTask[] {
-  const started = PHASES.filter((p) => p.from <= now)
-  const phases = started.length ? started : [PHASES[0]]
+  const all = planOf(state).phases
+  const started = all.filter((p) => p.from <= now)
+  const phases = started.length ? started : [all[0]]
   const order = new Map<string, number>()
   let i = 0
-  for (const p of PHASES) for (const t of p.tasks) order.set(t.id, i++)
+  for (const p of all) for (const t of p.tasks) order.set(t.id, i++)
   return phases
     .flatMap((p) => p.tasks.map((t) => ({ ...t, phase: p, carried: p.to < now })))
     .filter((t) => !isDone(state, t.id))
@@ -58,8 +52,6 @@ export function openTasks(state: AppState, now = today()): OpenTask[] {
 export function phaseProgress(state: AppState, phase: { tasks: PlanTask[] }): { done: number; total: number } {
   return { done: phase.tasks.filter((t) => isDone(state, t.id)).length, total: phase.tasks.length }
 }
-
-export const LUMP_SUM_PHASE = { tasks: LUMP_SUM }
 
 // ── the Sunday check-in ──────────────────────────────────────────────────
 

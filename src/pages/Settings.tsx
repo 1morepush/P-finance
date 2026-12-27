@@ -4,15 +4,16 @@ import { Card } from '../components/Card'
 import { formatDate } from '../lib/finance'
 import { daysUntil, today } from '../lib/schedule'
 import {
-  applySeedUpdate,
+  applyPrivateFile,
+  bringsFigures,
   describeImport,
+  parsePrivateFile,
   exportStateAsJson,
   markBackedUp,
-  resetToSeed,
+  eraseAll,
 } from '../lib/storage'
 import { copyText, deliverFile } from '../lib/share'
 import { checkForUpdate } from '../lib/sw'
-import { SEED_VERSION } from '../data/seed'
 import { APP_VERSION, RELEASES } from '../version'
 import { BankLinkCard } from '../components/BankLinkCard'
 
@@ -24,6 +25,8 @@ export function Settings({
   setState: React.Dispatch<React.SetStateAction<AppState>>
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const [pasting, setPasting] = useState(false)
+  const [pasted, setPasted] = useState('')
   const [backupNote, setBackupNote] = useState<string | null>(null)
   const [updateNote, setUpdateNote] = useState<string | null>(null)
   const [showHistory, setShowHistory] = useState(false)
@@ -71,24 +74,42 @@ export function Settings({
     setBackupNote(ok ? 'Copied — paste it into a note or a message to yourself.' : 'The browser refused the copy.')
   }
 
+  function importText(raw: string) {
+    try {
+      const own = parsePrivateFile(raw)
+      if (own) {
+        const figures = bringsFigures(state, own)
+        const ok = confirm(
+          figures
+            ? `Load your private file? It replaces the debts on this device with its figures from ${own.figures!.date} onward, re-applies payments you logged since, and loads your plan.`
+            : 'Load your plan from this file? Your balances and debts stay exactly as they are.',
+        )
+        if (!ok) return
+        setState((s) => applyPrivateFile(s, own))
+        setBackupNote(figures ? 'Figures and plan loaded.' : 'Your plan is loaded. Balances and debts were not changed.')
+        setPasting(false)
+        return
+      }
+      const incoming = describeImport(raw)
+      // Replacing everything on the device deserves one question, with the
+      // shape of what is coming in and what it displaces.
+      const ok = confirm(
+        `Replace everything on this device with this backup?\n\n` +
+          `Incoming: ${incoming.debts} debts, ${incoming.payments} logged payments, ${incoming.shifts} shifts.\n` +
+          `Here now: ${state.debts.length} debts, ${state.payments.length} payments, ${state.shifts.length} shifts.`,
+      )
+      if (!ok) return
+      setState(incoming.state)
+      setBackupNote('Backup loaded.')
+      setPasting(false)
+    } catch (err) {
+      alert(err instanceof SyntaxError || !(err instanceof Error) ? 'That is not a P-Finance file.' : err.message)
+    }
+  }
+
   function importBackup(file: File) {
     const reader = new FileReader()
-    reader.onload = () => {
-      try {
-        const incoming = describeImport(String(reader.result))
-        // Replacing everything on the device deserves one question, with the
-        // shape of what is coming in and what it displaces.
-        const ok = confirm(
-          `Replace everything on this device with this backup?\n\n` +
-            `Incoming: ${incoming.debts} debts, ${incoming.payments} logged payments, ${incoming.shifts} shifts` +
-            `${incoming.seedVersion ? ` (figures ${incoming.seedVersion})` : ''}.\n` +
-            `Here now: ${state.debts.length} debts, ${state.payments.length} payments, ${state.shifts.length} shifts.`,
-        )
-        if (ok) setState(incoming.state)
-      } catch (err) {
-        alert(err instanceof Error ? err.message : 'Could not import that file.')
-      }
-    }
+    reader.onload = () => importText(String(reader.result))
     reader.readAsText(file)
   }
 
@@ -161,7 +182,7 @@ export function Settings({
           Checking floor
         </h2>
         <p className="mb-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-          What PNC should never drop below. The plan keeps $1,500 there, built in steps of $500.
+          What checking should never drop below. $1,500 to start with, built in steps of $500.
         </p>
         <label className="flex items-center gap-2 text-sm">
           $
@@ -199,10 +220,10 @@ export function Settings({
               : `${backupStale ? '⚠' : '✓'} Last backup ${backupAge} day${backupAge === 1 ? '' : 's'} ago (${formatDate(state.lastBackupAt!)}).`}
         </p>
         <p className="mb-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Everything is stored only on this device, and a browser can clear it without warning. The
-          debt figures can be re-seeded; your {state.payments.length} logged payment
+          Everything is stored only on this device, and a browser can clear it without warning. Nothing
+          here can be recovered without a backup, including your {state.payments.length} logged payment
           {state.payments.length === 1 ? '' : 's'} and {state.shifts.length} shift
-          {state.shifts.length === 1 ? '' : 's'} cannot.
+          {state.shifts.length === 1 ? '' : 's'}.
         </p>
         <div className="flex gap-2">
           <button
@@ -232,7 +253,7 @@ export function Settings({
           <input
             ref={fileRef}
             type="file"
-            accept="application/json"
+            accept="application/json,.json,text/plain"
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -241,6 +262,37 @@ export function Settings({
             }}
           />
         </div>
+        {pasting ? (
+          <form
+            className="mt-2 flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              importText(pasted)
+            }}
+          >
+            <textarea
+              rows={3}
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              placeholder="Paste a backup or your private file here"
+              aria-label="Paste a backup or your private file"
+              className="w-full rounded-lg border px-3 py-2 text-xs"
+              style={{ background: 'var(--surface-page)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+            />
+            <button
+              type="submit"
+              disabled={!pasted.trim()}
+              className="min-h-9 rounded-lg text-sm font-medium disabled:opacity-40"
+              style={{ background: 'var(--btn-main)', color: 'white' }}
+            >
+              Load
+            </button>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setPasting(true)} className="mt-2 min-h-9 text-xs underline" style={{ color: 'var(--text-muted)' }}>
+            Paste text instead of choosing a file
+          </button>
+        )}
         {backupNote && (
           <p className="mt-2 text-xs" style={{ color: 'var(--status-good)' }}>
             ✓ {backupNote}
@@ -249,14 +301,14 @@ export function Settings({
         <button
           type="button"
           onClick={() => {
-            if (confirm('Discard everything on this device and restore the source-of-truth figures?')) {
-              setState(resetToSeed())
+            if (confirm('Erase every balance, debt, payment and shift on this device? Only a backup can bring them back.')) {
+              setState(eraseAll())
             }
           }}
           className="mt-3 w-full rounded-lg py-2 text-sm font-medium"
           style={{ background: 'transparent', color: 'var(--status-critical)' }}
         >
-          Reset to source-of-truth data
+          Erase everything on this device
         </button>
       </Card>
 
@@ -278,56 +330,12 @@ export function Settings({
           </strong>
         </div>
 
-        {/*
-          Two different things are versioned here and conflating them has
-          confused this before. The app is the code; the figures are the debt
-          balances, which get corrected on their own schedule when a lender
-          screen says something different.
-        */}
         <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
           {RELEASES[0].headline}
         </p>
         <p className="tabular-nums mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
           Built {__BUILD_STAMP__}
         </p>
-
-        <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-          {/* Printed raw: versions carry suffixes like "2026-09-14c", which is
-              not a date and must not be run through a date formatter. */}
-          Figures on this device: {state.seedVersion}
-        </p>
-        <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Newest available: {SEED_VERSION}
-        </p>
-
-        {/*
-          The banner on Home offers this once, and "Keep mine" hides it for
-          good — leaving no way back to figures you later decide you want.
-          Here the two versions are already printed side by side, so the way to
-          close the gap belongs beside them, skipped or not.
-        */}
-        {state.seedVersion !== SEED_VERSION && (
-          <div className="mt-3 rounded-lg p-2" style={{ background: 'var(--surface-page)' }}>
-            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              {state.skippedSeedVersion === SEED_VERSION
-                ? 'You chose to keep yours when this was offered.'
-                : 'This device is behind the newest figures.'}{' '}
-              Loading them replaces your debts, cleared log, income sources and the wage
-              claim; your bank balance, savings, logged payments and shifts are kept.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setState((s) => applySeedUpdate(s))
-                setUpdateNote(`Loaded the ${SEED_VERSION} figures.`)
-              }}
-              className="mt-2 w-full rounded-lg py-2 text-sm font-medium"
-              style={{ background: 'var(--btn-main)', color: 'white' }}
-            >
-              Load the newest figures
-            </button>
-          </div>
-        )}
 
         <button
           type="button"

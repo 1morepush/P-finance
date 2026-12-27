@@ -23,8 +23,8 @@ const TAB_NAME: Record<Tab, string> = {
 }
 
 const PLACES: Place[] = [
-  { label: 'Bank balance', also: 'pnc update checking', tab: 'dashboard', at: 'bank' },
-  { label: 'Sent but not out of PNC yet', also: 'pending posted', tab: 'dashboard', at: 'bank' },
+  { label: 'Bank balance', also: 'update checking', tab: 'dashboard', at: 'bank' },
+  { label: 'Sent but not out of the bank yet', also: 'pending posted', tab: 'dashboard', at: 'bank' },
   { label: 'Safe to spend', also: 'afford budget', tab: 'dashboard', at: 'safe' },
   { label: 'Food, gas, phone and insurance budget', also: 'groceries living', tab: 'dashboard', at: 'safe' },
   { label: 'Apple Card payoff plan', also: 'credit card interest debt free', tab: 'dashboard', at: 'payoff' },
@@ -35,21 +35,21 @@ const PLACES: Place[] = [
   { label: 'Log a paycheck and split it', also: 'income pay', tab: 'dashboard', section: 'home-income' },
   { label: 'Runway', also: 'how long money lasts', tab: 'dashboard', section: 'home-runway' },
   { label: 'All debts, Pay and Paid off', also: 'log payment klarna paypal affirm', tab: 'debts' },
-  { label: 'People I owe', also: 'liv himeth yuuko aiya ben personal tab', tab: 'debts', at: 'Personal / flexible' },
+  { label: 'People I owe', also: 'friends family personal tab', tab: 'debts', at: 'Personal / flexible' },
   { label: 'Undo a payment, payment history', also: 'logged payments mistake', tab: 'debts', section: 'debts-history' },
   { label: 'Payoff order and strategy', also: 'avalanche snowball tier', tab: 'debts', section: 'debts-plan' },
   { label: 'Progress chart', also: 'graph total paid off', tab: 'debts', at: 'Progress' },
   { label: 'Calendar of due dates', also: 'month payments', tab: 'calendar' },
   { label: 'In the bank by Saturday', also: 'projection end of week', tab: 'calendar' },
   { label: "Add payments to my phone's calendar", also: 'reminders ics', tab: 'calendar' },
-  { label: 'FedEx paycheck estimate and payday', also: 'pay hourly tax', tab: 'income', at: 'FedEx paycheck estimate' },
+  { label: 'Paycheck estimate and payday', also: 'pay hourly tax', tab: 'income', at: 'Paycheck estimate' },
   { label: 'Where the paycheck goes', tab: 'income', at: 'Where the paycheck goes' },
-  { label: 'Living costs and subscriptions', also: 'gym claude icloud expenses', tab: 'income', at: 'Living costs' },
+  { label: 'Living costs and subscriptions', also: 'gym expenses', tab: 'income', at: 'Living costs' },
   { label: 'Gig work: log a DoorDash shift', also: 'instawork uber shift', tab: 'income', at: 'Gig work' },
   { label: 'Mileage log for taxes', also: 'irs deduction csv miles', tab: 'income', at: 'Mileage log' },
-  { label: 'Gas fill-up calculator', also: 'fuel acura', tab: 'income', at: 'Gas' },
+  { label: 'Gas fill-up calculator', also: 'fuel car', tab: 'income', at: 'Gas' },
   { label: 'Depop shop', also: 'sell clothes listing', tab: 'income', at: 'Depop shop' },
-  { label: 'Money coming (wage claim, tuition)', also: '5250 reimbursement', tab: 'income', at: 'Potential upside' },
+  { label: 'Money coming', also: 'claim reimbursement refund', tab: 'income', at: 'Potential upside' },
   { label: 'Money plan and to-dos', tab: 'plan' },
   { label: 'Sunday check-in', tab: 'plan', at: 'Sunday check-in' },
   { label: 'Cost cutters', also: 'cancel save', tab: 'plan', section: 'plan-cuts' },
@@ -132,7 +132,7 @@ export function Finder({ onGo, onClose }: { onGo: (tab: Tab) => void; onClose: (
         ))}
         {hits.length === 0 && (
           <p className="py-3 text-sm" style={{ color: 'var(--text-muted)' }}>
-            Nothing by that name. Try one word, like "gas" or "Liv".
+            Nothing by that name. Try one word, like "gas" or "backup".
           </p>
         )}
       </div>

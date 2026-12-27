@@ -25,3 +25,7 @@ dist-ssr
 
 # OCR engine, copied from node_modules by scripts/copy-ocr.mjs
 public/ocr
+
+# Private figures and backups: this repository is public
+p-finance-private*.json
+p-finance-backup*.json
