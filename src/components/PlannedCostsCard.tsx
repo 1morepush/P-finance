@@ -183,7 +183,7 @@ function CostRow({
                 }
               >
                 {f === 'checking'
-                  ? 'From PNC checking'
+                  ? 'From checking'
                   : `From the car fund${carFund !== undefined ? ` (${formatCurrency(carFund)})` : ''}`}
               </button>
             ))}

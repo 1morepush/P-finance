@@ -27,6 +27,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '12.0',
+    date: '2026-12-27',
+    headline: 'Private: no balances, names or plans in the app itself, only on your device. Load your plan once in Settings',
+  },
+  {
     version: '11.2',
     date: '2026-12-27',
     headline: 'Autopays now stay marked as paid on the first open of the day; faster start, clearer icons and bigger buttons',
@@ -39,17 +44,17 @@ export const RELEASES: readonly Release[] = [
   {
     version: '11.0',
     date: '2026-11-14',
-    headline: 'Safe to spend, an Apple Card payoff plan, payments not out of PNC yet, a shorter Home, Find, and a new plan',
+    headline: 'Safe to spend, a card payoff plan, payments not out of the bank yet, a shorter Home, Find, and a new plan',
   },
   {
     version: '10.5',
     date: '2026-10-28',
-    headline: 'Every interest-charging plan paid off, and the Apple Card caught up: bank at $2,706.76',
+    headline: 'Loaded a new set of figures, and a figures update can carry the bank balance',
   },
   {
     version: '10.4',
     date: '2026-10-28',
-    headline: 'Fixes from a full check: Frontier back on Nov 4, car costs in the runway and past-due box, clearer labels',
+    headline: 'Fixes from a full check: due dates after rounding, one-off costs in the runway and past-due box, clearer labels',
   },
   {
     version: '10.3',
@@ -64,7 +69,7 @@ export const RELEASES: readonly Release[] = [
   {
     version: '10.1',
     date: '2026-10-13',
-    headline: 'The warning on Home knows your payday: what is short until Friday, and whether the paycheck covers the rest',
+    headline: 'The warning on Home knows your payday: what is short until then, and whether the paycheck covers the rest',
   },
   {
     version: '10.0',
@@ -79,12 +84,12 @@ export const RELEASES: readonly Release[] = [
   {
     version: '8.2',
     date: '2026-10-05',
-    headline: 'People tabs updated (Himeth $794.68, Yuuko $336, Ben $130.88), and the plan\'s figures brought up to date',
+    headline: 'People tabs and the plan brought up to date',
   },
   {
     version: '8.1',
     date: '2026-10-05',
-    headline: 'The PayPal oil-change plan added: $9.65 on Oct 19, Nov 4 and Nov 20',
+    headline: 'Plans that bill every 16 days are scheduled on their real dates',
   },
   {
     version: '8.0',
@@ -114,7 +119,7 @@ export const RELEASES: readonly Release[] = [
   {
     version: '6.6',
     date: '2026-09-30',
-    headline: 'Figures updated to Sep 30: Airbnb is 36% APR, Tokyo is due Oct 3, Delta is paid off',
+    headline: 'Figures and rates corrected',
   },
   {
     version: '6.5',
@@ -139,12 +144,12 @@ export const RELEASES: readonly Release[] = [
   {
     version: '6.1',
     date: '2026-09-28',
-    headline: 'Figures updated to Sep 28, and your subscriptions counted as living costs',
+    headline: 'Figures updated, and subscriptions counted as living costs',
   },
   {
     version: '6.0',
     date: '2026-09-28',
-    headline: 'Estimate a FedEx paycheck after tax, see where it goes, and what DoorDash or Depop covers the gap',
+    headline: 'Estimate a paycheck after tax, see where it goes, and what gig work or selling covers the gap',
   },
   {
     version: '5.0',
@@ -169,12 +174,12 @@ export const RELEASES: readonly Release[] = [
   {
     version: '4.4',
     date: '2026-09-21',
-    headline: 'Price a shift from the range before and after; Amazon is a Klarna plan',
+    headline: 'Price a shift from the range before and after',
   },
   {
     version: '4.3',
     date: '2026-09-18',
-    headline: 'Delta, Amazon and Frontier corrected; fuel spread across the shifts that burned it',
+    headline: 'Figures corrected; fuel spread across the shifts that burned it',
   },
   {
     version: '4.2',
@@ -189,7 +194,7 @@ export const RELEASES: readonly Release[] = [
   {
     version: '4.0',
     date: '2026-09-16',
-    headline: 'A fuel calculator for the 2010 Acura TL',
+    headline: 'A fuel calculator for the car',
   },
   {
     version: '3.5',
@@ -204,7 +209,7 @@ export const RELEASES: readonly Release[] = [
   {
     version: '3.3',
     date: '2026-09-11',
-    headline: 'Sunday-to-Saturday weeks; unemployment recorded as ended',
+    headline: 'Sunday-to-Saturday weeks; ended income sources',
   },
   {
     version: '3.2',

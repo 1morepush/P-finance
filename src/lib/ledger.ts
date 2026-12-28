@@ -11,7 +11,7 @@ import { today } from './schedule'
  * derived on demand.
  */
 export function ledgerBalance(entries: LedgerEntry[]): number {
-  // Rounded at each step: $7.19 twice and $50.95 once is exactly the kind of
+  // Rounded at each step: $7.19 twice and $50.90 once is exactly the kind of
   // arithmetic that leaves a balance reading 866.5399999999998.
   return entries.reduce((sum, e) => Math.round((sum + e.amount) * 100) / 100, 0)
 }
@@ -198,7 +198,7 @@ export function tabs(debts: Debt[]): Debt[] {
  * balance it already carries.
  *
  * Without this the first line added would become the whole tab — a balance of
- * $548.68 replaced by a $20 dinner, because the balance is the sum of the
+ * $500.00 replaced by a $20 dinner, because the balance is the sum of the
  * lines. The opening line says where the figure came from, and can be broken
  * into its real parts afterwards.
  */

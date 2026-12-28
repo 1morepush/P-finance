@@ -274,7 +274,7 @@ export function parseCommand(text: string, state: AppState, now = today()): Pars
   if (INCOME_STRONG.test(t) && !/\btoward|\btowards\b/.test(t)) return income(s, raw)
 
   const platform = PLATFORMS.find(([re]) => re.test(t))
-  // "delivered" is deliberately not a trigger — "delivered 20 to Liv" is a payment.
+  // "delivered" is deliberately not a trigger — "delivered 20 to Sam" is a payment.
   if (platform || /\bshift\b|\bdeliver(?:y|ies)\b/.test(t)) {
     return shift(s, platform?.[1] ?? 'Gig work')
   }
@@ -572,7 +572,7 @@ function newDebt(s: Scan, state: AppState, raw: string): ParseResult {
 export const EXAMPLES = [
   'paid 50 toward Apple Card',
   'put 100 on my highest APR',
-  'paid off Tokyo',
+  'paid off Klarna',
   'got paid 335',
   'doordash 120, 25 gas, 4 hours',
   'I owe Sam 150',

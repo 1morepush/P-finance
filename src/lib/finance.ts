@@ -49,8 +49,8 @@ const rateBand = (d: Debt) => Math.round(d.apr)
 /**
  * Monthly payment freed per dollar it takes to finish the debt, to the cent.
  * Among debts at the same rate, paying off the one that frees the most cash
- * soonest is what eases the month — Tokyo frees $53.45 for $267, where
- * Columbia frees $26.17 for $209. Extra on an instalment plan only shortens
+ * soonest is what eases the month — a $200 loan at $50 a month beats a
+ * $200 one at $25 a month. Extra on an instalment plan only shortens
  * it; nothing is freed until it is gone.
  */
 const cashFreed = (d: Debt) =>

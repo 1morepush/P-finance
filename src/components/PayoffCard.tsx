@@ -5,7 +5,7 @@ import { formatCurrency } from '../lib/finance'
 import { formatMonth, today } from '../lib/schedule'
 import { applyPayment } from '../lib/payments'
 import { payoffPlan } from '../lib/safe'
-import { LUMP } from '../data/recoveryPlan'
+import { planOf } from '../data/plan'
 
 const inputStyle = { background: 'var(--surface-page)', borderColor: 'var(--border)', color: 'var(--text-primary)' }
 const muted = { color: 'var(--text-muted)' }
@@ -26,7 +26,7 @@ export function PayoffCard({
   setState: React.Dispatch<React.SetStateAction<AppState>>
   now?: string
 }) {
-  const plan = payoffPlan(state, now, LUMP)
+  const plan = payoffPlan(state, now, planOf(state).lump ?? null)
   const [paying, setPaying] = useState(false)
   const [amount, setAmount] = useState('')
   const [notPosted, setNotPosted] = useState(true)
@@ -113,7 +113,7 @@ export function PayoffCard({
           </div>
           <label className="flex items-center gap-2 text-xs" style={secondary}>
             <input type="checkbox" checked={notPosted} onChange={(e) => setNotPosted(e.target.checked)} />
-            PNC hasn't taken it out yet
+            The bank hasn't taken it out yet
           </label>
           <button type="button" onClick={() => setPaying(false)} className="self-start text-[11px] underline" style={muted}>
             Cancel

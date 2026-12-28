@@ -22,7 +22,7 @@ export function ThisWeekCard({
 }) {
   const now = today()
   const open = openTasks(state, now)
-  const phase = currentPhase(now)
+  const phase = currentPhase(state, now)
   if (open.length === 0) return null
   return (
     <Card>

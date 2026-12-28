@@ -109,7 +109,7 @@ export function MileageLogCard({ shifts, vehicle }: { shifts: Shift[]; vehicle?:
         </p>
       )}
       <p className="mt-2 text-[11px]" style={muted}>
-        Only 1099 driving counts. Commuting to FedEx or any W-2 job isn't deductible, so it isn't
+        Only 1099 driving counts. Commuting to a W-2 job isn't deductible, so it isn't
         logged here. Claim this mileage or your gas, not both — the rate already covers fuel.
       </p>
 

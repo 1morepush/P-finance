@@ -12,9 +12,9 @@ import { addDays, isDate, today } from './schedule'
  * without a browser.
  *
  * Positions matter more than reading order. Apps lay a figure out next to its
- * label in different ways: PayPal on the same row ("Remaining  $526.87"),
- * Affirm underneath ("Remaining" over "$267.25"), Klarna and PNC above
- * ("$90.68" over "Left to pay"). The OCR's own grouping of words into lines
+ * label in different ways: PayPal on the same row ("Remaining  $120.00"),
+ * Affirm underneath ("Remaining" over "$123.45"), Klarna and the bank app above
+ * ("$45.00" over "Left to pay"). The OCR's own grouping of words into lines
  * changes with its settings, so rows are rebuilt here from the geometry.
  */
 
@@ -302,7 +302,7 @@ export function readPage(page: OcrPage, now = today()): Reading {
       valueNear(rows, /left\s+to\s+pay/i, 'below') ??
       valueNear(rows, /left\s+to\s+pay/i, 'right')
     // The next payment sits in a date box: the month over the day, beside its
-    // amount ("Oct  $90.68" over "10  Autopay in 10 days"). It is the one
+    // amount ("Oct  $45.00" over "10  Autopay in 10 days"). It is the one
     // reliable source. The timeline below lists every instalment with no
     // year and marks the paid ones only with a tick the reader cannot see, so
     // on the day one is paid it still looks due.
@@ -369,7 +369,7 @@ const LENDER_OF: Record<Exclude<ScreenKind, 'bank' | 'unknown'>, (d: Debt) => bo
 
 /** Words in a debt's name too common to tell one plan from another. */
 const COMMON = new Set([
-  'affirm', 'klarna', 'paypal', 'pay', 'monthly', 'the', 'and', 'new', 'large', 'small', 'plan', 'loan', 'cousin',
+  'affirm', 'klarna', 'paypal', 'pay', 'monthly', 'the', 'and', 'new', 'large', 'small', 'plan', 'loan',
 ])
 
 function nameTokens(name: string): string[] {

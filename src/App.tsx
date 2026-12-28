@@ -1,7 +1,6 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { applySeedUpdate, seedUpdateAvailable, skipSeedUpdate, useAppState } from './lib/storage'
-import { SEED_DATE, seedState } from './data/seed'
-import { formatCurrency, formatDate, totalDebt } from './lib/finance'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { useAppState } from './lib/storage'
+import { formatCurrency } from './lib/finance'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { Dashboard } from './pages/Dashboard'
 import { Calendar, Debts, Finder, Income, Plan, Settings, loadTheRest } from './lazyPages'
@@ -31,25 +30,12 @@ function App() {
   const [updateReady, setUpdateReady] = useState(false)
   const settledOnce = useRef(false)
 
-  const needsSeedUpdate = seedUpdateAvailable(state)
-
-  // The banner compares this device's total with what the new figures come to
-  // once their own overdue instalments are settled — the number the device will
-  // actually show after loading them. Quoting the raw table made an update
-  // look like $187 of new debt.
-  const seedTotalAfterSettle = useMemo(
-    () => totalDebt(settleOverduePayments(seedState).state.debts),
-    [],
-  )
-
   useEffect(() => subscribeUpdate(setUpdateReady), [])
   useEffect(() => loadTheRest(), [])
 
-  // Treat any scheduled payment whose date has passed as made. Held back while
-  // newer figures are pending: settling against stale balances and due dates
-  // would compound the staleness before the update could replace them.
+  // Treat any scheduled payment whose date has passed as made.
   useEffect(() => {
-    if (needsSeedUpdate || settledOnce.current) return
+    if (settledOnce.current) return
     settledOnce.current = true
 
     // Clear out instalments recorded twice before settling, so the settle that
@@ -64,19 +50,19 @@ function App() {
     if (next !== state) setState(next)
     if (settled.length > 0) setAutoSettled(settled)
     if (dedupe.removed > 0) setDeduped(dedupe)
-    // Runs once, as soon as the figures on this device are current.
+    // Runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsSeedUpdate])
+  }, [])
 
   // Today's snapshot follows the total through the day, so a payment logged
   // this afternoon is in tonight's record rather than tomorrow's.
   useEffect(() => {
-    if (needsSeedUpdate || !settledOnce.current) return
+    if (!settledOnce.current) return
     // From the queued state, never the one this render closed over: on the
     // first open of a day this runs in the same pass as the settling above,
     // and writing back the older copy threw that settling away.
     setState((s) => recordSnapshot(s))
-  }, [state.debts, needsSeedUpdate, setState])
+  }, [state.debts, setState])
 
   // A new tab starts at its top, not wherever the last one was scrolled to.
   // Keyed on the tab alone, so a jump from Find within a tab keeps its place.
@@ -202,45 +188,6 @@ function App() {
             block all cookies. The app still works, but everything you enter will be gone when you
             close it. Open it in a normal tab, or add it to your home screen.
           </p>
-        </div>
-      )}
-
-      {needsSeedUpdate && (
-        <div
-          className="mx-4 mt-4 rounded-xl border p-3"
-          style={{ background: 'var(--surface-card)', borderColor: 'var(--cat-installment)' }}
-        >
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--cat-installment)' }}>
-            Updated figures available
-          </h2>
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            This device is showing {formatCurrency(totalDebt(state.debts))} of active debt. The
-            reconciled figures dated {formatDate(SEED_DATE)} come to{' '}
-            {formatCurrency(seedTotalAfterSettle)}.
-          </p>
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            Loading them replaces your debts, cleared log, income sources and the wage claim. Your
-            bank balance, savings, logged payments and settings are kept, and any payment you
-            entered by hand since {formatDate(SEED_DATE)} is re-applied to the new balances.
-          </p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setState((s) => applySeedUpdate(s))}
-              className="flex-1 rounded-lg py-2 text-xs font-medium"
-              style={{ background: 'var(--btn-main)', color: 'white' }}
-            >
-              Load new figures
-            </button>
-            <button
-              type="button"
-              onClick={() => setState((s) => skipSeedUpdate(s))}
-              className="flex-1 rounded-lg py-2 text-xs font-medium"
-              style={{ background: 'var(--surface-page)', color: 'var(--text-secondary)' }}
-            >
-              Keep mine
-            </button>
-          </div>
         </div>
       )}
 

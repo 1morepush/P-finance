@@ -177,7 +177,7 @@ lands. A floor set by hand is kept.
 - **The to-dos by phase.**
   The current phase is open, ticks are dated, and anything overdue is marked.
 - **When the lump sum lands:** the steps, to tick off.
-- **Sunday check-in:** seven items that reset every Sunday.
+- **Sunday check-in:** a short list that resets every Sunday.
 - **Saving:**
   - The checking floor, built in steps.
   - Sinking funds (for example, car and fun money). Moving money in takes
@@ -192,13 +192,11 @@ Reached from the ⚙ in the header.
 
 - The checking floor.
 - The savings rate and the share kept in checking.
-- **Backup & restore.**
+- **Backup & restore**, which also loads the private file.
 - **Bank balance from Stripe** (optional, described above).
 - **App version**, with the release history.
 
 ## Versions and figures
-
-The app uses two separate stamps.
 
 - **App version** (`src/version.ts`) follows MAJOR.MINOR:
   - MAJOR for something that could not be done before.
@@ -207,15 +205,23 @@ The app uses two separate stamps.
   The header shows the version. After an update, a banner lists what changed
   since the last version this device saw. Add new releases to the top of
   `RELEASES` and never renumber one that has shipped.
-- **Figures** (`src/data/seed.ts`) are the reconciled balances, due dates and
-  income. The seed is only the starting point, since the phone keeps its own
-  copy. When `SEED_VERSION` changes, the phone offers **Load new figures**.
-  That replaces the debts, the cleared list, income sources and claims. It
-  refreshes the seeded living costs and keeps any added on the device. It
-  keeps the bank balance, savings, logged payments, shifts and settings. Any
-  payment logged by hand on or after `SEED_DATE` is re-applied to the new
-  balances. The comment at the top of `seed.ts` records where each figure
-  came from and which of the source's figures were left out, and why.
+- **Figures** never ship with the app. This repository and the site are
+  public, so `src/data/seed.ts` is an empty start and must stay that way: no
+  balances, names, employers or case numbers in code, comments, tests or
+  commit messages.
+
+### The private file
+
+A person's own plan, and optionally a set of figures, can be loaded from a
+JSON file under **Settings → Import** (or pasted as text).
+
+- `kind` must be `p-finance-private`.
+- `moneyPlan` fills the Plan tab. Without it the tab shows a general plan.
+- `figures` replaces the debts, cleared list and claims only if its `version`
+  differs from the set already on the device. Bank balance, sources and costs
+  added by hand are kept, and payments logged since its `date` are re-applied.
+
+`.gitignore` covers `p-finance-private*.json` and `p-finance-backup*.json`.
 
 ## Development
 
@@ -244,8 +250,8 @@ src/
   lib/          the logic: schedules, weeks, payoff strategies, tax, fuel, storage,
                 and screenshot reading (ocr.ts runs the engine; screenshot.ts turns
                 the words into figures and matches them to your plans)
-  data/seed.ts  the reconciled figures
-  data/recoveryPlan.ts  the recovery plan's to-dos, tables and rules
+  data/seed.ts  the empty starting state
+  data/plan.ts  the plan's shape, and a general one to start from
   version.ts    release history
 worker/         the optional Stripe bank-balance worker (Cloudflare)
 scripts/        icon generation, and copying the OCR engine into public/ocr

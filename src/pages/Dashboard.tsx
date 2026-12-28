@@ -11,6 +11,7 @@ import { ThisWeekCard } from '../components/ThisWeekCard'
 import { CheckInCard } from '../components/CheckInCard'
 import { openTasks } from '../lib/recovery'
 import { BankCard } from '../components/BankCard'
+import { WelcomeCard } from '../components/WelcomeCard'
 import { SafeCard } from '../components/SafeCard'
 import { PayoffCard } from '../components/PayoffCard'
 import { Section } from '../components/Section'
@@ -108,6 +109,8 @@ export function Dashboard({
 
   return (
     <div className="flex flex-col gap-4 p-4 pb-24">
+      {state.debts.length === 0 && state.clearedDebts.length === 0 && <WelcomeCard onSettings={onGoToSettings} />}
+
       <BankCard
         state={state}
         setState={setState}

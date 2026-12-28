@@ -72,7 +72,7 @@ export function DueAlertCard({ state, now = today() }: { state: AppState; now?: 
               </p>
               {shortAfterPay === null ? (
                 <p className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Add your pay under Income → FedEx paycheck estimate to see whether payday covers the rest.
+                  Add your pay under Income → Paycheck estimate to see whether payday covers the rest.
                 </p>
               ) : (
                 <p

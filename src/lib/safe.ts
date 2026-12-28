@@ -3,7 +3,7 @@ import { dueItems } from './calendar'
 import { expenseMonthly } from './budget'
 import { activeDebts } from './finance'
 import { nextPayday } from './payday'
-import { FLOOR_TARGET } from '../data/recoveryPlan'
+import { FLOOR_TARGET } from '../data/plan'
 import { addDays, daysUntil, today, type ScheduledPayment } from './schedule'
 
 export interface SafeToSpend {

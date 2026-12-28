@@ -1,7 +1,7 @@
 import type { PaycheckInputs, PayFrequency } from '../types'
 
 /**
- * What an hourly paycheck comes to after tax — FedEx, or any W-2 hourly job in
+ * What an hourly paycheck comes to after tax — any W-2 hourly job in
  * North Carolina.
  *
  * An estimate, and built to be honest about it: it assumes a W-4 with nothing
@@ -168,10 +168,9 @@ export function estimatePaycheck(input: PaycheckInputs): PaycheckEstimate {
 export const DEFAULT_PAYCHECK: PaycheckInputs = {
   hourlyRate: 0,
   hoursPerWeek: 0,
-  // FedEx pays hourly staff weekly.
   frequency: 'weekly',
   preTaxPerCheck: 0,
   afterTaxPerCheck: 0,
-  // Friday — the user's FedEx payday, given Oct 13, 2026.
+  // A Friday, until a real payday is entered.
   nextPayday: '2026-10-16',
 }

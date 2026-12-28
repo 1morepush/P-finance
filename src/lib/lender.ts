@@ -5,7 +5,7 @@ import { projectPayments, type ScheduledPayment } from './schedule'
 /**
  * Who the money is actually owed to. Five Affirm plans are five lines on one
  * account, and a hardship call is made to Affirm, not to "Affirm Hotel Keihan
- * Tokyo" — so this is the grouping that call wants on screen.
+ * Hotel" — so this is the grouping that call wants on screen.
  */
 export type Lender =
   | 'PayPal'
